@@ -236,7 +236,7 @@ class Component extends Base {
       const s = this.S();
       const next = {};
       this.beat++;
-      if (s.svAuto && this.beat % 5 === 0) {
+      if (s.svAuto && this.beat % 9 === 0) {
         next.sv = !s.sv;
         if (s.sv) next.risk = { a: 'q', q: 'r', r: 's', s: 'a' }[s.risk];
       }
@@ -245,7 +245,7 @@ class Component extends Base {
         else next.sub = s.sub + 1;
       }
       this.setState(next);
-    }, 1000);
+    }, 600);
     if (typeof IntersectionObserver === 'undefined' || !this.cntEl) return;
     this.io = new IntersectionObserver((es) => {
       if (this.counted || !es.some((e) => e.isIntersecting)) return;
