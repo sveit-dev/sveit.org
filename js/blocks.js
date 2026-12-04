@@ -367,6 +367,7 @@ class Component extends Base {
       woCls: sv ? '' : 'on', wiCls: sv ? 'on' : '', isWo: !sv, isWi: sv,
       pickWo: () => this.setState({ sv: false, svAuto: false }),
       pickWi: () => this.setState({ sv: true, svAuto: false }),
+      flipSv: () => this.setState({ sv: !sv, svAuto: false }),
       risks: Object.keys(RISK).map((k) => ({ name: RISK[k][0], on: k === s.risk, cls: 'tab' + (k === s.risk ? ' on' : ''), pick: () => this.setState({ risk: k, svAuto: false }) })),
       riskName: RISK[s.risk][0], riskLine: RISK[s.risk][sv ? 2 : 1], riskMode: sv ? 'With Sveit' : 'Without Sveit',
       scA: stageCls('a'), scQ: stageCls('q'), scR: stageCls('r'), scS: stageCls('s'),

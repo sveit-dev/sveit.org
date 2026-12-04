@@ -568,3 +568,11 @@ button.a-ev.todo span{color:var(--ink-faint)}
 }
 .wk{scrollbar-width:none}
 .wk::-webkit-scrollbar{display:none}
+
+/* everything that can be clicked shows it */
+a[href],button:not(:disabled),label,summary,select,.page button:not(:disabled),.page a[href]{cursor:pointer}
+.page button:disabled{cursor:default}
+.hit{position:absolute;top:0;bottom:0;width:15%;margin:0;padding:0;transform:translateX(-50%);background:transparent;border:0;border-radius:0;z-index:6;cursor:pointer}
+.hit:hover,.hit:focus-visible{outline:1px solid var(--rule-strong);outline-offset:-1px}
+.hit-all{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;background:transparent;border:0;border-radius:0;z-index:6;cursor:pointer}
+.stage:hover{border-color:var(--rule-strong)}
