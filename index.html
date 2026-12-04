@@ -13,7 +13,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/FragmentMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/FamiljenGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=20261204-5">
+<link rel="stylesheet" href="css/site.css?v=20261204-6">
 <script>(function(){try{var t=localStorage.getItem('sveit-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 </head>
 <body>
@@ -387,12 +387,10 @@
     <p class="label">The controls</p>
     <h2 class="h1" style="max-width: 880px">The controls sit below the model. Pick any part, or try to get past it.</h2>
   </div>
-  <div style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-top: 56px; margin-bottom: 16px">
+  <div style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; align-items: flex-end; margin-top: 56px; margin-bottom: 16px">
     <span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
-      <span class="label" style="margin-right: 8px">Try it as nord-api-dev</span>
-      <button class="btn btn-ghost btn-md" type="button" onClick="{{tryPush}}">Push to main</button>
-      <button class="btn btn-ghost btn-md" type="button" onClick="{{tryEgress}}">Reach an unlisted host</button>
-      <button class="btn btn-ghost btn-md" type="button" onClick="{{trySecret}}">Commit a secret</button>
+      <span class="label" style="margin-right: 8px; flex: 0 0 100%">Nine rules. Try to get past each one</span>
+      <template data-for="tries" data-as="t"><button class="btn btn-ghost btn-md" type="button" onClick="{{t.pick}}">{{t.label}}</button></template>
     </span>
     <button class="{{tokCls}}" type="button" aria-pressed="{{tokOn}}" onClick="{{tokToggle}}"><i></i>Follow the token</button>
   </div>
@@ -408,8 +406,8 @@
 <button class="{{dg.tracker.cls}}" type="button" onClick="{{dg.tracker.pick}}" style="left: 0px; top: 40px; width: 112px; height: 136px"><span><b>Tracker</b><br><span class="sub">the ticket</span><br><i>{{dg.tracker.tag}}</i></span></button>
 <button class="{{dg.manager.cls}}" type="button" onClick="{{dg.manager.pick}}" style="left: 144px; top: 40px; width: 112px; height: 136px"><svg class="fig" data-role="manager" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="37" width="4" height="10" rx="1"></rect><rect class="leg legB" x="17" y="37" width="4" height="10" rx="1"></rect><rect class="body" x="8.5" y="18" width="15" height="20" rx="2"></rect><rect class="trim" x="15.25" y="18" width="1.5" height="20"></rect><rect class="head" x="10" y="5" width="12" height="12" rx="2"></rect><rect class="cap" x="9" y="3" width="14" height="3.5" rx="1"></rect><rect class="eye" x="16.5" y="9.5" width="2" height="2.5"></rect><rect class="eye" x="20" y="9.5" width="2" height="2.5"></rect><g class="tool"><rect class="paper" x="21" y="21" width="8" height="10" rx="0.5"></rect><rect class="pline" x="22.5" y="23.5" width="5" height="1"></rect><rect class="pline" x="22.5" y="26" width="4" height="1"></rect><rect class="pline" x="22.5" y="28.5" width="5" height="1"></rect></g></svg><span><b>Manager</b><br><span class="sub">nord-api-manager</span><br><i>{{dg.manager.tag}}</i></span></button>
 <button class="{{dg.agent.cls}}" type="button" onClick="{{dg.agent.pick}}" style="left: 288px; top: 40px; width: 112px; height: 136px"><svg class="fig" data-role="dev" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="36" width="4" height="11" rx="1"></rect><rect class="leg legB" x="17" y="36" width="4" height="11" rx="1"></rect><rect class="body" x="9" y="20" width="14" height="17" rx="2"></rect><rect class="apron" x="11" y="25" width="10" height="12" rx="1"></rect><rect class="head" x="10" y="7" width="12" height="12" rx="2"></rect><rect class="band" x="10" y="7" width="12" height="3" rx="1"></rect><rect class="eye" x="16.5" y="12" width="2" height="2.5"></rect><rect class="eye" x="20" y="12" width="2" height="2.5"></rect><g class="tool"><rect class="handle" x="24" y="14" width="2" height="15" rx="0.5"></rect><rect class="hhead" x="21.5" y="11.5" width="7" height="4" rx="0.5"></rect></g></svg><span><b>Dev agent</b><br><span class="sub">in a container</span><br><i>{{dg.agent.tag}}</i></span></button>
-<button class="{{dg.scan.cls}}" type="button" onClick="{{dg.scan.pick}}" style="left: 432px; top: 40px; width: 112px; height: 136px"><span><b>Scan</b><br><span class="sub">push check, secret scan</span><br><i>{{dg.scan.tag}}</i></span></button>
-<button class="{{dg.finish.cls}}" type="button" onClick="{{dg.finish.pick}}" style="left: 576px; top: 40px; width: 112px; height: 136px"><span><b>Finish</b><br><span class="sub">push, draft pull request</span><br><i>{{dg.finish.tag}}</i></span></button>
+<button class="{{dg.scan.cls}}" type="button" onClick="{{dg.scan.pick}}" style="left: 432px; top: 40px; width: 112px; height: 136px"><span><b>Scan</b><br><span class="sub">secret scan, no network</span><br><i>{{dg.scan.tag}}</i></span></button>
+<button class="{{dg.finish.cls}}" type="button" onClick="{{dg.finish.pick}}" style="left: 576px; top: 40px; width: 112px; height: 136px"><span><b>Finish</b><br><span class="sub">push check, then push</span><br><i>{{dg.finish.tag}}</i></span></button>
 <button class="{{dg.review.cls}}" type="button" onClick="{{dg.review.pick}}" style="left: 720px; top: 40px; width: 112px; height: 136px"><svg class="fig" data-role="qa" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="36" width="4" height="11" rx="1"></rect><rect class="leg legB" x="17" y="36" width="4" height="11" rx="1"></rect><rect class="body" x="9" y="20" width="14" height="17" rx="2"></rect><rect class="trim" x="9" y="30" width="14" height="1.5"></rect><rect class="head" x="10" y="7" width="12" height="12" rx="2"></rect><rect class="visor" x="15" y="10.5" width="8" height="4" rx="1"></rect><g class="tool"><rect class="handle" x="22.5" y="25" width="2" height="9" rx="0.5" transform="rotate(-30 23.5 29.5)"></rect><circle class="glass" cx="27.5" cy="21" r="4"></circle></g></svg><span><b>Review</b><br><span class="sub">nord-api-qa</span><br><i>{{dg.review.tag}}</i></span></button>
 <button class="{{dg.host.cls}}" type="button" onClick="{{dg.host.pick}}" style="left: 864px; top: 40px; width: 112px; height: 136px"><span><b>Code host</b><br><span class="sub">rulesets</span><br><i>{{dg.host.tag}}</i></span></button>
 <button class="{{dg.person.cls}}" type="button" onClick="{{dg.person.pick}}" style="left: 1008px; top: 40px; width: 112px; height: 136px"><span><b>A person</b><br><span class="sub">approves, merges</span><br><i>{{dg.person.tag}}</i></span></button>
@@ -540,8 +538,8 @@
 </footer>
 </div>
 
-<script src="js/worlds.js?v=20261204-5" defer></script>
-<script src="js/hero.js?v=20261204-5" defer></script>
-<script src="js/blocks.js?v=20261204-5" defer></script>
+<script src="js/worlds.js?v=20261204-6" defer></script>
+<script src="js/hero.js?v=20261204-6" defer></script>
+<script src="js/blocks.js?v=20261204-6" defer></script>
 </body>
 </html>

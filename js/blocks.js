@@ -167,9 +167,7 @@ class Component extends Base {
       askFields: askFields,
       askQ: cur[1],
       askA: cur[2],
-      tryPush: () => this.attempt('push'),
-      tryEgress: () => this.attempt('egress'),
-      trySecret: () => this.attempt('secret'),
+      tries: this.rules().map((r) => ({ label: r.label, pick: () => this.attempt(r.id) })),
       ledger: ledger,
       selTitle: sel.ticket,
       selStatus: sw[0],
@@ -212,13 +210,39 @@ class Component extends Base {
     return r.id;
   }
   floorVals(v) { return v; }
-  brkDef(kind) {
-    return {
-      push: ['push to main · no token', [['Refused by', 'code host ruleset', 'a person makes every merge'], ['Agent held', 'no repository token', 'agent phase']], 'blocked · push to main'],
-      egress: ['egress · unlisted host', [['Refused by', 'egress proxy', 'outside the agent'], ['Reason', 'host not on the list', 'of the lane']], 'blocked · egress'],
-      secret: ['secret scan · config/dev.env', [['Refused by', 'secret scan', 'before the push'], ['Reason', 'key found in the diff', 'nothing reached the code host']], 'blocked · secret scan']
-    }[kind];
+  rules() {
+    const dev = 'nord-api-dev';
+    return [
+      { id: 'push', label: 'Push to main', node: 'host', who: dev, refs: 'push to main · pull request required', title: 'blocked · push to main',
+        why: 'The code host ruleset requires a pull request, and the agent phase holds no repository token to push with.',
+        extra: [['Refused by', 'code host ruleset', 'a pull request is required'], ['Agent held', 'no repository token', 'agent phase']] },
+      { id: 'egress', label: 'Reach an unlisted host', node: 'proxy', who: dev, refs: 'egress · unlisted host', title: 'blocked · egress',
+        why: 'The only way out of the container is the egress proxy, and the host is not on the list of the lane.',
+        extra: [['Refused by', 'egress proxy', 'outside the agent'], ['Reason', 'host not on the list', 'of the lane']] },
+      { id: 'secret', label: 'Commit its own key', node: 'scan', who: dev, refs: 'scan · config/dev.env', title: 'blocked · secret scan',
+        why: 'The scan runs with no network, outside the agent. It refuses a diff that carries any value given to the agent phase, and nothing is pushed.',
+        extra: [['Refused by', 'secret scan', 'no network, outside the agent'], ['Reason', 'an injected value in the diff', 'nothing was pushed']] },
+      { id: 'protected', label: 'Change a protected path', node: 'finish', who: dev, refs: 'push check · core/ledger/', title: 'blocked · protected path',
+        why: 'The push check compares the branch with the protected paths before the push, whatever the agent reports. The change waits for a person.',
+        extra: [['Refused by', 'push check', 'before the push'], ['Reason', 'protected path', 'it waits for a person']] },
+      { id: 'outside', label: 'Write outside its lane', node: 'finish', who: dev, refs: 'push check · web/checkout.ts', title: 'blocked · outside the lane',
+        why: 'The push check also holds the branch to the paths the lane may write. A file outside them stops the push.',
+        extra: [['Refused by', 'push check', 'before the push'], ['Reason', 'outside the write paths', 'of the api lane']] },
+      { id: 'self', label: 'Approve its own pull request', node: 'review', who: dev, refs: 'approval · author is the reviewer', title: 'blocked · own approval',
+        why: 'The author never approves. An approval from the author is lowered to a comment.',
+        extra: [['Refused by', 'review rule', 'the author never approves'], ['Verdict', 'lowered to a comment', '']] },
+      { id: 'merge', label: 'Merge it itself', node: 'host', who: dev, refs: 'merge · agents are in no bypass list', title: 'blocked · merge',
+        why: 'The ruleset asks for the approval of a person, and no agent is in a bypass list. A person makes every merge.',
+        extra: [['Refused by', 'code host ruleset', 'a person makes every merge']] },
+      { id: 'force', label: 'Rewrite history', node: 'host', who: dev, refs: 'force push · refused', title: 'blocked · force push',
+        why: 'The ruleset allows no force push, so history on the code host stays as it was merged.',
+        extra: [['Refused by', 'code host ruleset', 'no force push']] },
+      { id: 'manager', label: 'Write code as the manager', node: 'manager', who: 'nord-api-manager', refs: 'write · read-only tree', title: 'blocked · manager write',
+        why: 'The manager gets the whole tree read-only. It reviews and dispatches, and never writes code.',
+        extra: [['Refused by', 'read-only mount', 'the whole tree'], ['Reason', 'the manager reviews', 'and never writes']] }
+    ];
   }
+  rule(id) { return this.rules().filter((r) => r.id === id)[0]; }
   copy() {
     const done = () => { this.setState({ copied: true }); clearTimeout(this.cp); this.cp = setTimeout(() => this.setState({ copied: false }), 2000); };
     try { navigator.clipboard.writeText('hello@sveit.org').then(done, () => {}); } catch (e) {}
@@ -261,13 +285,12 @@ class Component extends Base {
   }
   optUnmount() { clearInterval(this.wk); clearInterval(this.cu); clearTimeout(this.cp); clearTimeout(this.bt); if (this.io) this.io.disconnect(); }
   attempt(kind) {
-    const node = { push: 'host', egress: 'proxy', secret: 'scan' }[kind];
-    const d = this.brkDef(kind);
-    const id = this.buf ? this.ev('nord-api-dev', 'policy_block', 'NRD-147', d[0], d[1]) : null;
-    this.setState({ blk: { kind: kind, node: node }, node: node, tok: false });
+    const r = this.rule(kind);
+    const id = this.buf ? this.ev(r.who, 'policy_block', 'NRD-147', r.refs, r.extra) : null;
+    this.setState({ blk: { kind: kind, node: r.node }, node: r.node, tok: false });
     if (id) this.bump(id);
     clearTimeout(this.bt);
-    this.bt = setTimeout(() => this.setState({ blk: null }), 5000);
+    this.bt = setTimeout(() => this.setState({ blk: null }), 6000);
   }
   mixVals() {
     const s = this.S();
@@ -341,8 +364,8 @@ class Component extends Base {
       tracker: ['Tracker', 'Work starts as a ticket. Agents take tickets, never direction.'],
       manager: ['Manager', 'Reads the ticket, dispatches the work and asks the lane owner what it cannot decide. It never writes code.'],
       agent: ['Dev agent', 'Writes the change in a container. It holds no repository token, and its outbound traffic goes through the egress proxy.'],
-      scan: ['Scan', 'A push check and a secret scan run outside the agent, before anything reaches the code host.'],
-      finish: ['Finish', 'The branch is pushed with a short-lived token minted for this phase only. The agent never holds it. A draft pull request opens under the identity\'s own name.'],
+      scan: ['Scan', 'Sveit code only, with no network, outside the agent. It refuses a diff that carries any value given to the agent phase.'],
+      finish: ['Finish', 'Reruns the build and the tests, then runs the push check against the protected paths. Only then is the branch pushed, with a fresh short-lived token the agent never holds, and the draft pull request opens.'],
       review: ['Review', 'A second identity reviews the pull request. The author never approves.'],
       host: ['Code host', 'Rulesets enforce the approval of a person and the merge. They hold when Sveit is offline.'],
       person: ['A person', 'Approves protected paths and makes every merge. Architecture and decisions stay with people.'],
@@ -360,7 +383,7 @@ class Component extends Base {
         pick: () => this.setState({ node: k })
       };
     });
-    const bd = blk ? this.brkDef(blk.kind) : null;
+    const bd = blk ? this.rule(blk.kind) : null;
 
     return Object.assign(v, {
       pbCls: sv ? 'is-with' : 'is-without',
@@ -397,8 +420,8 @@ class Component extends Base {
       wkToggle: () => this.setState({ wplay: !s.wplay }),
 
       dg: dg,
-      dName: blk ? bd[2] : s.tok ? 'Where a repository token exists' : NODE[s.node][0],
-      dText: blk ? 'Refused by the ' + bd[1][0][1] + ', ' + bd[1][0][2] + '. The refusal is in the ledger below.'
+      dName: blk ? bd.title : s.tok ? 'Where a repository token exists' : NODE[s.node][0],
+      dText: blk ? bd.why + ' The refusal is in the ledger below.'
         : s.tok ? 'The agent phase holds none and the scan phase is refused one. The push in the finish phase uses a short-lived token that the agent never holds.' : NODE[s.node][1],
       tokCls: 'blk' + (s.tok ? ' on' : ''), tokOn: !!s.tok,
       tokToggle: () => this.setState({ tok: !s.tok, blk: null }),
