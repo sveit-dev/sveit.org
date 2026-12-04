@@ -82,6 +82,7 @@
     ticker.insertBefore(row, ticker.firstChild);
     while (ticker.children.length > 8) ticker.removeChild(ticker.lastChild);
     seq += 1;
+    try { document.dispatchEvent(new CustomEvent('sveit:event', { detail: { identity: identity, action: action, ticket: ticket, refs: refs } })); } catch (e) {}
   }
 
   function placeCamera() {
