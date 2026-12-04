@@ -500,12 +500,62 @@ class Component extends Base {
     });
   }
 
+  /* ---------- the world and troop chosen on the hero dress every block ---------- */
+  function roleOf(svg) {
+    var own = svg.getAttribute('data-role');
+    if (own) return own;
+    var ag = svg.closest ? svg.closest('.ag') : null;
+    var m = ag ? /r-(manager|dev|qa)/.exec(ag.getAttribute('class') || '') : null;
+    return m ? m[1] : null;
+  }
+  function skin() {
+    var s = window.SVEIT_SKIN;
+    if (!s || !s.figures) return;
+    function paint(scope) {
+      Array.prototype.forEach.call(scope.querySelectorAll('svg.fig'), function (svg) {
+        var role = roleOf(svg);
+        if (role && s.figures[role]) svg.innerHTML = s.figures[role];
+      });
+    }
+    paint(root);
+    Array.prototype.forEach.call(root.querySelectorAll('template'), function (t) { paint(t.content); });
+    if (!s.stations) return;
+    var wk = root.querySelector('#work .wk');
+    if (wk) {
+      wk.setAttribute('data-world', s.world);
+      Array.prototype.forEach.call(wk.querySelectorAll('.st svg'), function (svg, i) { if (s.stations[i]) svg.innerHTML = s.stations[i]; });
+    }
+    Array.prototype.forEach.call(root.querySelectorAll('svg[data-station]'), function (svg) {
+      var d = s.stations[+svg.getAttribute('data-station')];
+      if (d) svg.innerHTML = d;
+    });
+  }
+
+  /* ---------- on a narrow screen the work floor follows the change ---------- */
+  var seenAct = -1;
+  var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function follow() {
+    var act = comp.S().act;
+    if (act === seenAct) return;
+    var wk = root.querySelector('#work .wk');
+    var strip = wk && wk.querySelector('.strip');
+    if (!wk || !strip) return;
+    seenAct = act;
+    var sw = strip.clientWidth, vw = wk.clientWidth;
+    if (sw <= vw + 1) return;
+    var x = Math.max(0, Math.min(sw - vw, [14, 34, 52, 66, 86, 86][act] / 100 * sw - vw / 2));
+    if (wk.scrollTo) wk.scrollTo({ left: x, behavior: still ? 'auto' : 'smooth' });
+    else wk.scrollLeft = x;
+  }
+
   var comp = new Component();
   var top = new Group({});
   scan(root, top);
   var pending = false;
-  function render() { pending = false; apply(top, comp.renderVals()); }
+  function render() { pending = false; apply(top, comp.renderVals()); follow(); }
   schedule = function () { if (!pending) { pending = true; (window.requestAnimationFrame || setTimeout)(render); } };
   render();
+  skin();
+  document.addEventListener('sveit:world', skin);
   comp.componentDidMount();
 })();

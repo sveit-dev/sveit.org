@@ -500,7 +500,7 @@ button.a-ev.todo span{color:var(--ink-faint)}
 .stage{position:relative;height:220px;overflow:hidden;background:var(--surface);border:1px solid var(--rule);--floor:36px;--s:1}
 .stage .ag-name,.wk .ag-name{background:var(--surface)}
 .stage .st .lamp{fill:var(--rule)}
-.is-with .stage .st .lamp.pl{fill:var(--ochre)}
+.is-with .stage .st .lamp{fill:var(--ochre)}
 .spin{position:absolute;left:16px;top:16px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;z-index:3}
 .pin.plain{border-color:var(--rule-strong);color:var(--ink-muted);background:var(--ground)}
 .wk,.bk{position:relative;height:300px;overflow:hidden;border-bottom:1px solid var(--rule);--floor:48px;--s:1.25}
@@ -550,3 +550,21 @@ button.a-ev.todo span{color:var(--ink-faint)}
 .dcard.tok i{color:var(--green)}
 .page button.dcard.no{background:var(--oxide-tint);border-color:var(--oxide)}
 .dcard.no i{color:var(--oxide)}
+
+/* the world chosen on the hero also dresses the work floor */
+.wk[data-world="forest"]{--accent:#58713b}
+.wk[data-world="line"]{--accent:#3d6480}
+.wk[data-world="house"]{--accent:#6f4f80}
+.wk[data-world="roost"]{--accent:#3b6b6e}
+:root[data-theme="dark"] .wk[data-world="forest"]{--accent:#8fa35e}
+:root[data-theme="dark"] .wk[data-world="line"]{--accent:#7ea7c6}
+:root[data-theme="dark"] .wk[data-world="house"]{--accent:#ad92c2}
+:root[data-theme="dark"] .wk[data-world="roost"]{--accent:#79b0b3}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .wk[data-world="forest"]{--accent:#8fa35e}
+  :root:not([data-theme="light"]) .wk[data-world="line"]{--accent:#7ea7c6}
+  :root:not([data-theme="light"]) .wk[data-world="house"]{--accent:#ad92c2}
+  :root:not([data-theme="light"]) .wk[data-world="roost"]{--accent:#79b0b3}
+}
+.wk{scrollbar-width:none}
+.wk::-webkit-scrollbar{display:none}

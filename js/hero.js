@@ -237,6 +237,8 @@
     floor.setAttribute('data-world', name);
     if (w.stations) stationSvgs.forEach(function (svg, i) { if (w.stations[i]) svg.innerHTML = w.stations[i]; });
     applyTroop(w.troop);
+    window.SVEIT_SKIN = { world: name, stations: w.stations, figures: FIGURES[w.troop] || FIGURES.people };
+    try { document.dispatchEvent(new CustomEvent('sveit:world')); } catch (e) {}
     if (worldBtn) {
       var next = W.order[(W.order.indexOf(name) + 1) % W.order.length];
       Array.prototype.forEach.call(worldBtn.querySelectorAll('.i-troop'), function (s) { s.classList.toggle('on', s.getAttribute('data-world') === name); });
