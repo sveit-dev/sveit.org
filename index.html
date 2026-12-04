@@ -13,7 +13,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/FragmentMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/FamiljenGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=20261204-6">
+<link rel="stylesheet" href="css/site.css?v=20261204-7">
 <script>(function(){try{var t=localStorage.getItem('sveit-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 </head>
 <body>
@@ -165,11 +165,7 @@
 <section class="sec wrap" id="problem">
   <div class="rail">
     <p class="label" style="padding-top: 12px">The problem</p>
-    <div style="display: flex; flex-direction: column; gap: 24px">
-      <h2 class="h1" style="max-width: 760px">A senior team gave every change four things. With agents writing the code, all four go missing.</h2>
-      <p class="lead muted">Agents started more than <span class="h3" style="color: var(--ink)">40%</span> of GitHub pull requests in September 2026, up from <span class="h3" style="color: var(--ink)">17%</span> in March.</p>
-      <p class="caption">GitHub Octoverse, 28 October 2026.</p>
-    </div>
+    <h2 class="h1" style="max-width: 760px">A senior team gave every change four things. With agents writing the code, all four go missing.</h2>
   </div>
   <div style="margin-top: 64px; display: flex; flex-direction: column; gap: 16px">
     <div style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between">
@@ -205,6 +201,24 @@
         </div>
         <figcaption class="caption">The same pull request, as the scene beside it shows it. A specimen: the identities and figures are illustrative.</figcaption>
       </figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" id="now">
+  <div class="rail">
+    <p class="label" style="padding-top: 12px">Why now</p>
+    <h2 class="h1">The agents arrived before the controls.</h2>
+  </div>
+  <div class="rail" style="margin-top: 64px">
+    <span></span>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div class="g3" style="column-gap: 32px; row-gap: 32px">
+        <div class="c-col"><p class="h1">40%</p><p class="small muted">of GitHub pull requests were started by agents in September 2026, up from 17% in March.</p></div>
+        <div class="c-col"><p class="h1">+56.1%</p><p class="small muted">longer review time to merge at firms that adopted agents, while the pull requests they merged rose by 26.0%.</p></div>
+        <div class="c-col"><p class="h1">3.2%</p><p class="small muted">of public commits written with one coding agent leaked a secret, against a baseline of 1.5%.</p></div>
+      </div>
+      <p class="caption">GitHub Octoverse, 28 October 2026. Chen and Stratton, Harvard, 655 firms, version of 19 November 2026. GitGuardian, 17 March 2026, on 2025 data.</p>
     </div>
   </div>
 </section>
@@ -305,6 +319,24 @@
   </div>
 </section>
 
+<section class="sec wrap" id="shape">
+  <div class="rail">
+    <p class="label" style="padding-top: 12px">The shape</p>
+    <h2 class="h1">Small teams, named and owned.</h2>
+  </div>
+  <div class="rail" style="margin-top: 64px">
+    <span></span>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div class="g3" style="column-gap: 32px; row-gap: 32px">
+        <div class="c-col"><p class="h1">3</p><p class="small muted">identities per lane: a manager, a dev and a qa. Each is its own app on the code host and its own user in the tracker.</p></div>
+        <div class="c-col"><p class="h1">Up to 4</p><p class="small muted">phases per job: prepare, agent, scan and finish. Each phase holds only the credentials it needs.</p></div>
+        <div class="c-col"><p class="h1">1</p><p class="small muted">standing owner per lane. The owner holds the design, answers the questions of the manager and approves protected paths.</p></div>
+      </div>
+      <p class="caption">How a Sveit project is laid out. The builder above shows the same for any prefix and any lanes.</p>
+    </div>
+  </div>
+</section>
+
 <section class="sec wrap" id="work">
   <div class="rail">
     <p class="label" style="padding-top: 12px">The work</p>
@@ -380,6 +412,24 @@
     </div>
   </div>
   <p class="caption" style="margin-top: 12px">The record fills in as each station finishes. A specimen: the identities and figures are illustrative.</p>
+</section>
+
+<section class="sec wrap" id="limits">
+  <div class="rail">
+    <p class="label" style="padding-top: 12px">The limits</p>
+    <h2 class="h1">What an agent holds, and for how long.</h2>
+  </div>
+  <div class="rail" style="margin-top: 64px">
+    <span></span>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div class="g3" style="column-gap: 32px; row-gap: 32px">
+        <div class="c-col"><p class="h1">0</p><p class="small muted">repository tokens in the agent phase. The agent writes code with no credential for the repository.</p></div>
+        <div class="c-col"><p class="h1">1 hour</p><p class="small muted">is the longest a repository token lives. It is scoped to one repository and minted for one phase.</p></div>
+        <div class="c-col"><p class="h1">443</p><p class="small muted">is the only port out, to listed hosts only. Every connection is logged with its host and its size.</p></div>
+      </div>
+      <p class="caption">Container mode, the reference for every control. Native mode on macOS is weaker below the agent.</p>
+    </div>
+  </div>
 </section>
 
 <section class="band wrap" data-theme="dark" id="controls">
@@ -487,6 +537,12 @@
         <div class="c-col"><p class="h1">June 2026</p><p class="small muted">The method has run on paid client work since June 2026, and the product since November.</p></div>
       </div>
       <p class="caption">As of 30 November 2026. The client has approved the figures.</p>
+      <div class="g3" style="column-gap: 32px; row-gap: 32px; margin-top: 32px">
+        <div class="c-col"><p class="h1">4+</p><p class="small muted">client projects the method has run on since June 2026.</p></div>
+        <div class="c-col"><p class="h1">4 to 6</p><p class="small muted">lanes, each with a standing owner who holds its design.</p></div>
+        <div class="c-col"><p class="h1">10 to 18</p><p class="small muted">agent identities, each its own app on the code host and its own user in the tracker.</p></div>
+      </div>
+      <p class="caption">Counts as of October 2026.</p>
     </div>
   </div>
 </section>
@@ -538,8 +594,8 @@
 </footer>
 </div>
 
-<script src="js/worlds.js?v=20261204-6" defer></script>
-<script src="js/hero.js?v=20261204-6" defer></script>
-<script src="js/blocks.js?v=20261204-6" defer></script>
+<script src="js/worlds.js?v=20261204-7" defer></script>
+<script src="js/hero.js?v=20261204-7" defer></script>
+<script src="js/blocks.js?v=20261204-7" defer></script>
 </body>
 </html>
