@@ -9,6 +9,8 @@ The Sveit site. Static HTML, CSS and JavaScript, no build step, served by GitHub
 - `fonts/`: Fragment Mono and Familjen Grotesk, Latin subsets, under the SIL Open Font License 1.1 (`OFL-FragmentMono.txt`, `OFL-FamiljenGrotesk.txt`).
 - `favicon.svg`: the Sowilō rune on bottle green.
 
+The stylesheet and the three scripts are linked with a `?v=` tag in `index.html`. Change the tag whenever one of them changes, so no browser keeps an old copy beside a new page.
+
 Local preview: open `index.html` in a browser, or run any static file server in this directory.
 
 Custom domain: add a `CNAME` file holding `sveit.org` and point the domain's DNS at GitHub Pages.
