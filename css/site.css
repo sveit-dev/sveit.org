@@ -621,3 +621,17 @@ a[href],button:not(:disabled),label,summary,select,.page button:not(:disabled),.
   .ft-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
   .ft-nav .label{grid-column:1 / -1}
 }
+
+/* without scripts: the inline script in the head marks <html class="js">. Controls that only work with scripts
+   show only under it; the .nojs parts stand in for them and step aside when scripts run */
+html:not(.js) .js-only{display:none !important}
+.js .nojs{display:none !important}
+html:not(.js) .tries+.scroll{margin-top:56px}
+html:not(.js) .page button.dcard,html:not(.js) .page button.lrow{cursor:default}
+.field-v{font-family:var(--mono);font-size:14px;line-height:20px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.ask-s{display:flex;flex-direction:column;gap:8px;padding:16px 0 20px;border-top:1px solid var(--rule)}
+
+/* 404.html: the page that GitHub Pages serves for any missing path */
+.nf{display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding-top:96px;padding-bottom:96px}
+.nf-act{display:flex;flex-wrap:wrap;gap:12px}
+@media (max-width:600px){.nf{padding-top:56px;padding-bottom:56px}}

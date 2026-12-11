@@ -1,6 +1,7 @@
 /* Sveit site: the blocks under the hero. No build step.
-   The markup in index.html carries {{holes}}, data-if and <template data-for>; the small binder at the foot of
-   this file fills them from Component.renderVals() and keeps the elements in place, so transitions hold.
+   The markup in index.html holds the default state as plain text and attributes, readable with scripts off. Its
+   data-b, data-if and <template data-for> name what the small binder at the foot of this file keeps up to date from
+   Component.renderVals(); the binder keeps the elements in place, so transitions hold.
    The specimen, one change from ticket to merge, is defined once in js/specimen.js.
    Project nord, lane api, the owners and every figure in the specimens are invented. */
 (function () {
@@ -386,66 +387,68 @@ class Component extends Base {
   }
 }
 
-  /* ---------- the binder ---------- */
-  var HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
-  var WHOLE = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+  /* ---------- the binder ----------
+     index.html holds the default state as real text and real attributes, so the page reads the same with scripts
+     off. The binder only names what to keep up to date; no binding carries braces.
+       data-b="text:askA; class:cls; aria-pressed:on; click:pick"   a list of key:path pairs, split by ';'
+         text:path        the element's text (the element holds nothing else)
+         class:path       the class attribute
+         style-left:path  one style property, here left (any property name after 'style-')
+         value:path       the value property of an input;  disabled:path  the disabled property
+         click:path       a click listener;  input:path  an input listener
+         any other key    that attribute, removed when the value is null (aria-pressed, aria-current)
+       data-if="path"     hidden unless the value is true
+       <template data-for="list" data-as="item">  one copy of the template's element per item of the list. The default
+         rows sit right after the template, each marked data-static; the binder adopts them as the first items,
+         so the first render changes nothing on screen, then adds or removes copies as the list changes.
+     A path is read from the values of renderVals(), or from the item of the loop it sits in (item.field).
+     The default in index.html is the complete state, the one a reader without scripts gets: every block at rest,
+     the work floor at the merge with its record complete, the problem on Accountability without Sveit. Once
+     scripts run, two blocks start their animation from another step: the work floor at intake, and under reduced
+     motion the problem on "with Sveit". Everything else reads at first paint exactly as the default. */
   function Group(locals) { this.locals = locals || {}; this.binds = []; this.loops = []; }
 
   function scan(node, group) {
-    if (node.nodeType === 3) {
-      if (node.nodeValue.indexOf('{{') >= 0) group.binds.push({ t: 'text', node: node, tpl: node.nodeValue, last: null });
-      return;
-    }
     if (node.nodeType !== 1) return;
     if (node.tagName === 'TEMPLATE') {
-      if (node.hasAttribute('data-for')) group.loops.push({ tpl: node, list: node.getAttribute('data-for'), as: node.getAttribute('data-as'), items: [] });
+      if (node.hasAttribute('data-for')) {
+        var loop = { tpl: node, list: node.getAttribute('data-for'), as: node.getAttribute('data-as'), items: [], statics: [] };
+        for (var sib = node.nextElementSibling; sib && sib.hasAttribute('data-static'); sib = sib.nextElementSibling) loop.statics.push(sib);
+        group.loops.push(loop);
+      }
       return;
     }
+    if (node.hasAttribute('data-static')) return;
     if (node.hasAttribute('data-if')) group.binds.push({ t: 'if', node: node, path: node.getAttribute('data-if') });
-    var attrs = Array.prototype.slice.call(node.attributes);
-    attrs.forEach(function (a) {
-      if (a.value.indexOf('{{') < 0) return;
-      var bind = { t: 'attr', node: node, name: a.name.toLowerCase(), tpl: a.value, last: undefined, fn: null, done: false };
-      node.removeAttribute(a.name);
+    (node.getAttribute('data-b') || '').split(';').forEach(function (pair) {
+      var i = pair.indexOf(':');
+      if (i < 0) return;
+      var bind = { t: pair.slice(0, i).trim(), node: node, path: pair.slice(i + 1).trim(), fn: null };
       group.binds.push(bind);
-      if (bind.name === 'onclick') node.addEventListener('click', function (e) { if (typeof bind.fn === 'function') bind.fn(e); });
-      if (bind.name === 'onchange') node.addEventListener('input', function (e) { if (typeof bind.fn === 'function') bind.fn(e); });
+      if (bind.t === 'click' || bind.t === 'input') node.addEventListener(bind.t, function (e) { if (typeof bind.fn === 'function') bind.fn(e); });
     });
-    var child = node.firstChild;
-    while (child) { var next = child.nextSibling; scan(child, group); child = next; }
+    var child = node.firstElementChild;
+    while (child) { var next = child.nextElementSibling; scan(child, group); child = next; }
   }
 
   function apply(group, vals) {
     var locals = group.locals;
     function get(path) {
-      if (path === 'true') return true;
-      if (path === 'false') return false;
       var parts = path.split('.');
       var v = Object.prototype.hasOwnProperty.call(locals, parts[0]) ? locals : vals;
       for (var i = 0; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
       return v;
     }
-    function text(tpl) { return tpl.replace(HOLE, function (_, p) { var v = get(p); return v == null ? '' : String(v); }); }
     group.binds.forEach(function (bind) {
-      if (bind.t === 'text') {
-        var s = text(bind.tpl);
-        if (s !== bind.last) { bind.node.nodeValue = s; bind.last = s; }
-        return;
-      }
-      if (bind.t === 'if') {
-        var show = !!get(bind.path);
-        if (bind.node.hidden === show) bind.node.hidden = !show;
-        return;
-      }
-      var whole = WHOLE.exec(bind.tpl);
-      var v = whole ? get(whole[1]) : text(bind.tpl);
-      if (bind.name === 'onclick' || bind.name === 'onchange') { bind.fn = v; return; }
-      if (bind.name === 'ref') { if (!bind.done && typeof v === 'function') { bind.done = true; v(bind.node); } return; }
-      if (bind.name === 'disabled') { bind.node.disabled = !!v; return; }
-      if (bind.name === 'value') { v = v == null ? '' : String(v); if (bind.node.value !== v) bind.node.value = v; return; }
-      if (whole && v == null) { if (bind.last !== null) { bind.node.removeAttribute(bind.name); bind.last = null; } return; }
-      var str = v == null ? '' : String(v);
-      if (str !== bind.last) { bind.node.setAttribute(bind.name, str); bind.last = str; }
+      var node = bind.node, v = get(bind.path), str = v == null ? '' : String(v);
+      if (bind.t === 'if') { if (node.hidden === !!v) node.hidden = !v; return; }
+      if (bind.t === 'click' || bind.t === 'input') { bind.fn = v; return; }
+      if (bind.t === 'text') { if (node.textContent !== str) node.textContent = str; return; }
+      if (bind.t === 'disabled') { node.disabled = !!v; return; }
+      if (bind.t === 'value') { if (node.value !== str) node.value = str; return; }
+      if (bind.t.indexOf('style-') === 0) { var prop = bind.t.slice(6); if (node.style.getPropertyValue(prop) !== str) node.style.setProperty(prop, str); return; }
+      if (v == null) { if (node.hasAttribute(bind.t)) node.removeAttribute(bind.t); return; }
+      if (node.getAttribute(bind.t) !== str) node.setAttribute(bind.t, str);
     });
     group.loops.forEach(function (loop) {
       var list = get(loop.list) || [];
@@ -453,19 +456,24 @@ class Component extends Base {
       for (var i = 0; i < list.length; i++) {
         var item = loop.items[i];
         if (!item) {
-          var node = loop.tpl.content.firstElementChild.cloneNode(true);
           var own = Object.assign({}, locals);
           own[loop.as] = list[i];
+          var node = loop.statics.shift();
+          if (node) node.removeAttribute('data-static');
+          else {
+            node = loop.tpl.content.firstElementChild.cloneNode(true);
+            var after = loop.items.length ? loop.items[loop.items.length - 1].node : loop.tpl;
+            after.parentNode.insertBefore(node, after.nextSibling);
+          }
           item = { node: node, group: new Group(own) };
           scan(node, item.group);
-          var after = loop.items.length ? loop.items[loop.items.length - 1].node : loop.tpl;
-          after.parentNode.insertBefore(node, after.nextSibling);
           loop.items.push(item);
         } else {
           item.group.locals[loop.as] = list[i];
         }
         apply(item.group, vals);
       }
+      while (loop.statics.length) loop.statics.pop().remove();
     });
   }
 
@@ -527,6 +535,9 @@ class Component extends Base {
   function render() { pending = false; apply(top, comp.renderVals()); follow(); }
   schedule = function () { if (!pending) { pending = true; (window.requestAnimationFrame || setTimeout)(render); } };
   render();
+  /* parts that only act with scripts stay visible without them, out of the tab order (tabindex="-1", marked
+     data-js-focus); now that they act, they take focus as any button does */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-js-focus][tabindex="-1"]'), function (el) { el.removeAttribute('tabindex'); });
   skin();
   document.addEventListener('sveit:world', skin);
   comp.componentDidMount();

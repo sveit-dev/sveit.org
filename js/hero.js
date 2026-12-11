@@ -114,7 +114,10 @@
     setWaiting(1);
   }
 
+  /* index.html carries the same seed rows for a reader without scripts; they are rebuilt here from the specimen in
+     the same task, before any paint, so the ticker starts from identical rows */
   function seed() {
+    while (ticker.firstChild) ticker.removeChild(ticker.firstChild);
     (SP ? SP.seed : []).forEach(function (r) { ev(r[1], r[2], r[3], r[4], r[5], -r[0]); });
     Array.prototype.forEach.call(ticker.children, function (c) { c.classList.remove('new'); });
   }
