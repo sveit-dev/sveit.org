@@ -115,8 +115,10 @@ class Component extends Base {
     const ledger = rows.map((r) => ({
       time: R.fmt(r.sec), who: r.who, act: r.act, ticket: r.ticket, refs: r.refs,
       cls: 'lrow' + (r.id === sel.id ? ' on' : ''),
+      on: r.id === sel.id,
+      name: R.fmt(r.sec) + ' ' + r.act + ', ' + r.ticket + ': open the event',
       actCls: 'act ' + (tone[r.act] || ''),
-      pick: () => this.setState({ selRow: r })
+      pick: (e) => { this.hold(e); this.setState({ selRow: r, eLow: true }); }
     }));
     const own = sel.ticket === SP.ticket ? SP.when(sel.who, sel.act) : null;
     const selFields = [
@@ -212,6 +214,12 @@ class Component extends Base {
     ];
   }
   rule(id) { return this.rules().filter((r) => r.id === id)[0]; }
+  /* on a phone a pick can move the detail or the selected entry past the control that was tapped; render() puts
+     the control back where the reader saw it */
+  hold(e) {
+    const el = e && e.currentTarget;
+    if (el && el.getBoundingClientRect) this.keep = { el: el, top: el.getBoundingClientRect().top };
+  }
   copy(key, text) {
     const k = key || 'copied';
     this.cps = this.cps || {};
@@ -224,7 +232,7 @@ class Component extends Base {
     /* the controls open on one rule, push to main, refused by the code host; it stays until another part or rule is picked */
     return { playing: false, sv: false, svAuto: true, risk: 'a', act: 0, sub: 0, prev: 0, wplay: true, copied: false, ftCopied: false, linkCopied: false,
       asker: startReader || 'client',
-      prefix: 'nord', lanes: { api: 2, web: 1, data: 0, infra: 0 }, mode: 'container', node: 'host', tok: false, blk: { kind: 'push', node: 'host' }, say: '' };
+      prefix: 'nord', lanes: { api: 2, web: 1, data: 0, infra: 0 }, mode: 'container', node: 'host', tok: false, blk: { kind: 'push', node: 'host' }, say: '', dAt: 'rule', eLow: false, wkSay: '' };
   }
   optMount(still) {
     if (still) { this.setState({ sv: true, svAuto: false, wplay: false, act: 5, sub: 6 }); return; }
@@ -238,7 +246,7 @@ class Component extends Base {
         if (s.sv) next.risk = { a: 'q', q: 'r', r: 's', s: 'a' }[s.risk];
       }
       if (s.wplay) {
-        if (s.sub >= 6) { next.act = (s.act + 1) % 6; next.prev = s.act; next.sub = 0; }
+        if (s.sub >= 6) { next.act = (s.act + 1) % 6; next.prev = s.act; next.sub = 0; if (s.wkSay) next.wkSay = ''; }
         else next.sub = s.sub + 1;
       }
       this.setState(next);
@@ -248,7 +256,7 @@ class Component extends Base {
   attempt(kind) {
     const r = this.rule(kind);
     const row = this.buf ? this.ev(r.who, 'policy_block', 'NRD-147', r.refs, r.extra) : null;
-    this.setState({ blk: { kind: kind, node: r.node }, node: r.node, tok: false, say: r.title + '. ' + r.why + ' The refusal is in the ledger below.' });
+    this.setState({ blk: { kind: kind, node: r.node }, node: r.node, tok: false, dAt: 'rule', eLow: false, say: r.title + '. ' + r.why + ' The refusal is in the ledger below.' });
     if (row) this.bump(row);
     clearTimeout(this.bt);
     this.bt = setTimeout(() => this.setState({ blk: null }), 6000);
@@ -297,6 +305,7 @@ class Component extends Base {
         on: on, n: n, devs: devs, mgr: pre + '-' + k + '-manager', qa: pre + '-' + k + '-qa',
         meta: 'owner ' + OWNER[k] + ' · ' + (s.mode === 'container' ? 'container' : 'native') + ' · vendor key',
         blkCls: 'blk' + (on ? ' on' : ''),
+        last: on && active.length === 1,
         toggle: () => { if (!on) setLane(k, 1); else if (active.length > 1) setLane(k, 0); },
         dec: () => setLane(k, Math.max(1, n - 1)), inc: () => setLane(k, Math.min(5, n + 1)),
         noDec: n <= 1, noInc: n >= 5
@@ -349,7 +358,7 @@ class Component extends Base {
         cls: 'dcard' + (no ? ' no' : s.tok && k === 'finish' ? ' tok' : s.node === k ? ' on' : ''),
         on: s.node === k,
         tag: no ? 'blocked' : s.tok && TOK[k] ? TOK[k] : '',
-        pick: () => { clearTimeout(this.bt); this.setState({ node: k, blk: null, say: NODE[k][0] + '. ' + NODE[k][1] }); }
+        pick: (e) => { clearTimeout(this.bt); this.hold(e); this.setState({ node: k, blk: null, dAt: k, say: NODE[k][0] + '. ' + NODE[k][1] }); }
       };
     });
     const bd = blk ? this.rule(blk.kind) : null;
@@ -384,18 +393,21 @@ class Component extends Base {
         name: t[0], cls: 'scrub' + (i === act ? ' on' : i < act ? ' done' : ''),
         cur: i === act ? 'step' : null,
         w: i === act ? Math.round(((sub + 1) / 7) * 100) + '%' : i < act ? '100%' : '0%',
-        pick: () => this.setState({ act: i, prev: act, sub: s.wplay ? 0 : 6 })
+        pick: () => this.setState({ act: i, prev: act, sub: s.wplay ? 0 : 6, wkSay: 'Stage ' + (i + 1) + ' of 6: ' + t[0] + '. ' + t[2] })
       })),
+      wkAt: 'Stage ' + (act + 1) + ' of 6: ' + ACTS[act][0],
+      wkSay: s.wkSay || '',
       wkWord: s.wplay ? 'Pause' : 'Play',
       wkToggle: () => this.setState({ wplay: !s.wplay }),
 
       dg: dg,
+      ctlCls: 'band wrap' + (s.dAt && s.dAt !== 'rule' ? ' d-' + s.dAt : '') + (s.eLow ? ' e-low' : ''),
       say: s.say || '',
       dName: blk ? bd.title : s.tok ? 'Where a repository token exists' : NODE[s.node][0],
       dText: blk ? bd.why + ' The refusal is in the ledger below.'
         : s.tok ? 'The agent phase holds none and the scan phase is refused one. The push in the finish phase uses a short-lived token that the agent never holds.' : NODE[s.node][1],
       tokCls: 'blk' + (s.tok ? ' on' : ''), tokOn: !!s.tok,
-      tokToggle: () => this.setState({ tok: !s.tok, blk: null, say: !s.tok ? 'Where a repository token exists. The agent phase holds none and the scan phase is refused one. The push in the finish phase uses a short-lived token that the agent never holds.' : NODE[s.node][0] + '. ' + NODE[s.node][1] }),
+      tokToggle: () => this.setState({ tok: !s.tok, blk: null, dAt: 'rule', say: !s.tok ? 'Where a repository token exists. The agent phase holds none and the scan phase is refused one. The push in the finish phase uses a short-lived token that the agent never holds.' : NODE[s.node][0] + '. ' + NODE[s.node][1] }),
 
       copyWord: s.copied ? 'Copied' : 'Copy address',
       copyAddr: () => this.copy('copied'),
@@ -558,7 +570,14 @@ class Component extends Base {
   var foot = document.getElementById('site-footer');
   if (foot) scan(foot, top);
   var pending = false;
-  function render() { pending = false; apply(top, comp.renderVals()); follow(); }
+  function render() {
+    pending = false;
+    apply(top, comp.renderVals());
+    follow();
+    var k = comp.keep;
+    comp.keep = null;
+    if (k && k.el.isConnected) { var d = k.el.getBoundingClientRect().top - k.top; if (Math.abs(d) > 1) window.scrollBy(0, d); }
+  }
   schedule = function () { if (!pending) { pending = true; (window.requestAnimationFrame || setTimeout)(render); } };
   render();
   /* parts that only act with scripts stay visible without them, out of the tab order (tabindex="-1", marked
