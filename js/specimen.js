@@ -29,7 +29,7 @@ window.SVEIT_SPECIMEN = (function () {
     ['13:26', ids.manager, 'dispatch', 'Writes the task for ' + ids.dev + '.'],
     ['13:27', ids.dev, 'clone', 'Prepare: clones with a token for this one repository, for at most an hour.'],
     ['13:41', ids.dev, 'commit', 'Agent: writes the change in a container with no repository token. ' + S.commits + ', head ' + S.head + '.'],
-    ['13:41', 'sveit', 'scan', 'Scan: no network, outside the agent. No injected value in the diff.'],
+    ['13:41', 'sveit', null, 'Scan: no network, outside the agent. No injected value in the diff.'],
     ['13:43', ids.dev, 'pr_opened', 'Finish: build and tests rerun, the push check passes, the branch is pushed with a fresh token and draft pull request ' + S.pr + ' opens.'],
     ['13:44', ids.dev, 'pr_ready', 'The pull request is ready.'],
     ['13:50', ids.qa, 'review_posted', 'A verification pass the manager asked for. Findings: none.'],

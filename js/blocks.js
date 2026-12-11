@@ -87,8 +87,8 @@ class Component extends Base {
     /* the ledger: a chosen row is kept as the row itself, so it stays chosen while rows arrive and after it scrolls out */
     const rows = s.rows || this.seed();
     const sel = s.selRow || rows[0];
-    const tone = { merge: 'green', approval: 'green', review_posted: 'green', pr_opened: 'green', scan: 'green', policy_block: 'oxide' };
-    const word = { merge: ['merged', 'green'], approval: ['approved', 'green'], review_posted: ['posted', 'green'], pr_opened: ['pr open', ''], scan: ['passed', 'green'], policy_block: ['blocked', 'oxide'], commit: ['running', ''], dispatch: ['queued', 'muted'] };
+    const tone = { merge: 'green', approval: 'green', review_posted: 'green', pr_opened: 'green', pr_ready: 'green', policy_block: 'oxide' };
+    const word = { merge: ['merged', 'green'], approval: ['approved', 'green'], review_posted: ['posted', 'green'], pr_opened: ['pr open', ''], pr_ready: ['ready', 'green'], policy_block: ['blocked', 'oxide'], commit: ['running', ''], dispatch: ['queued', 'muted'] };
     const sw = word[sel.act] || (sel.refs.indexOf('passed') === 0 ? ['passed', 'green'] : ['running', '']);
     const role = (who) => (who === O ? 'lane owner' : who === 'sveit' ? 'platform' : 'owner ' + O);
     const ledger = rows.map((r) => ({
