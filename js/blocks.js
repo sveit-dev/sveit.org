@@ -243,15 +243,17 @@ class Component extends Base {
     ];
   }
   rule(id) { return this.rules().filter((r) => r.id === id)[0]; }
-  copy() {
-    const done = () => { this.setState({ copied: true }); clearTimeout(this.cp); this.cp = setTimeout(() => this.setState({ copied: false }), 2000); };
+  copy(key) {
+    const k = key || 'copied';
+    this.cps = this.cps || {};
+    const done = () => { this.setState({ [k]: true }); clearTimeout(this.cps[k]); this.cps[k] = setTimeout(() => this.setState({ [k]: false }), 2000); };
     try { navigator.clipboard.writeText('hello@sveit.org').then(done, () => {}); } catch (e) {}
   }
 
   /* ---------- troop and product in every block ---------- */
   extDefaults() {
-    return { playing: false, sv: false, svAuto: true, risk: 'a', act: 0, sub: 0, prev: 0, wplay: true, cnt: null, copied: false,
-      prefix: 'nord', lanes: { api: 2, web: 1, data: 0, infra: 0 }, mode: 'container', node: 'agent', tok: false, blk: null };
+    return { playing: false, sv: false, svAuto: true, risk: 'a', act: 0, sub: 0, prev: 0, wplay: true, cnt: null, copied: false, ftCopied: false,
+      prefix: 'nord', lanes: { api: 2, web: 1, data: 0, infra: 0 }, mode: 'container', node: 'agent', tok: false, blk: null, say: '' };
   }
   optMount(still) {
     if (still) { this.setState({ sv: true, svAuto: false, wplay: false, act: 5 }); return; }
@@ -283,11 +285,11 @@ class Component extends Base {
     }, { threshold: 0.4 });
     this.io.observe(this.cntEl);
   }
-  optUnmount() { clearInterval(this.wk); clearInterval(this.cu); clearTimeout(this.cp); clearTimeout(this.bt); if (this.io) this.io.disconnect(); }
+  optUnmount() { clearInterval(this.wk); clearInterval(this.cu); Object.keys(this.cps || {}).forEach((k) => clearTimeout(this.cps[k])); clearTimeout(this.bt); if (this.io) this.io.disconnect(); }
   attempt(kind) {
     const r = this.rule(kind);
     const id = this.buf ? this.ev(r.who, 'policy_block', 'NRD-147', r.refs, r.extra) : null;
-    this.setState({ blk: { kind: kind, node: r.node }, node: r.node, tok: false });
+    this.setState({ blk: { kind: kind, node: r.node }, node: r.node, tok: false, say: r.title + '. ' + r.why + ' The refusal is in the ledger below.' });
     if (id) this.bump(id);
     clearTimeout(this.bt);
     this.bt = setTimeout(() => this.setState({ blk: null }), 6000);
@@ -379,8 +381,9 @@ class Component extends Base {
       const no = !!blk && blk.node === k;
       dg[k] = {
         cls: 'dcard' + (no ? ' no' : s.tok && k === 'finish' ? ' tok' : s.node === k ? ' on' : ''),
+        on: s.node === k,
         tag: no ? 'blocked' : s.tok && TOK[k] ? TOK[k] : '',
-        pick: () => this.setState({ node: k })
+        pick: () => this.setState({ node: k, say: NODE[k][0] + '. ' + NODE[k][1] })
       };
     });
     const bd = blk ? this.rule(blk.kind) : null;
@@ -413,6 +416,7 @@ class Component extends Base {
       wkKicker: ACTS[act][1], wkText: ACTS[act][2], wkSub: ACTS[act][3],
       wkSteps: ACTS.map((t, i) => ({
         name: t[0], cls: 'scrub' + (i === act ? ' on' : i < act ? ' done' : ''),
+        cur: i === act ? 'step' : null,
         w: i === act ? Math.round(((sub + 1) / 7) * 100) + '%' : i < act ? '100%' : '0%',
         pick: () => this.setState({ act: i, prev: act, sub: 0 })
       })),
@@ -420,16 +424,19 @@ class Component extends Base {
       wkToggle: () => this.setState({ wplay: !s.wplay }),
 
       dg: dg,
+      say: s.say || '',
       dName: blk ? bd.title : s.tok ? 'Where a repository token exists' : NODE[s.node][0],
       dText: blk ? bd.why + ' The refusal is in the ledger below.'
         : s.tok ? 'The agent phase holds none and the scan phase is refused one. The push in the finish phase uses a short-lived token that the agent never holds.' : NODE[s.node][1],
       tokCls: 'blk' + (s.tok ? ' on' : ''), tokOn: !!s.tok,
-      tokToggle: () => this.setState({ tok: !s.tok, blk: null }),
+      tokToggle: () => this.setState({ tok: !s.tok, blk: null, say: !s.tok ? 'Where a repository token exists. The agent phase holds none and the scan phase is refused one. The push in the finish phase uses a short-lived token that the agent never holds.' : NODE[s.node][0] + '. ' + NODE[s.node][1] }),
 
       refCnt: this.holdCnt || (this.holdCnt = (el) => { if (el) this.cntEl = el; }),
       cntText: s.cnt == null ? '3,000+' : s.cnt.toLocaleString('en-US'),
       copyWord: s.copied ? 'Copied' : 'Copy address',
-      copyAddr: () => this.copy()
+      copyAddr: () => this.copy('copied'),
+      ftCopyWord: s.ftCopied ? 'Copied' : 'Copy address',
+      ftCopyAddr: () => this.copy('ftCopied')
     });
   }
   renderVals() {
@@ -499,6 +506,7 @@ class Component extends Base {
       if (bind.name === 'ref') { if (!bind.done && typeof v === 'function') { bind.done = true; v(bind.node); } return; }
       if (bind.name === 'disabled') { bind.node.disabled = !!v; return; }
       if (bind.name === 'value') { v = v == null ? '' : String(v); if (bind.node.value !== v) bind.node.value = v; return; }
+      if (whole && v == null) { if (bind.last !== null) { bind.node.removeAttribute(bind.name); bind.last = null; } return; }
       var str = v == null ? '' : String(v);
       if (str !== bind.last) { bind.node.setAttribute(bind.name, str); bind.last = str; }
     });
@@ -575,6 +583,8 @@ class Component extends Base {
   var comp = new Component();
   var top = new Group({});
   scan(root, top);
+  var foot = document.getElementById('site-footer');
+  if (foot) scan(foot, top);
   var pending = false;
   function render() { pending = false; apply(top, comp.renderVals()); follow(); }
   schedule = function () { if (!pending) { pending = true; (window.requestAnimationFrame || setTimeout)(render); } };

@@ -13,12 +13,10 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/FragmentMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/FamiljenGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=20261204-7">
+<link rel="stylesheet" href="css/site.css?v=20261211-a1">
 <script>(function(){try{var t=localStorage.getItem('sveit-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 </head>
 <body>
-<main class="hero" id="hero">
-
 <header class="hd">
   <a class="wm" href="./" aria-label="Sveit">
     <svg width="106.09" height="32" viewBox="0 0 106.09 32" role="img" aria-label="Sveit"><g transform="translate(0 28) scale(0.034335 -0.034335)"><path class="ink" d="M523.2 349.5 L248.5 174.8 L523.2 0.0 L370.5 0.0 L95.8 174.8 L370.5 349.5 L95.8 524.2 L370.5 699.0 L523.2 699.0 L248.5 524.2 Z"></path><path class="ink" transform="translate(618 0)" d="M547 524 355 0H263L71 524H160L311 100L461 524Z"></path><path class="ink" transform="translate(1236 0)" d="M537 162Q524 80 464.5 31.0Q405 -18 313 -18Q234 -18 181.0 17.5Q128 53 101.5 115.0Q75 177 75 257Q75 345 105.0 408.0Q135 471 189.0 505.5Q243 540 315 540Q396 540 447.5 502.0Q499 464 523.5 396.0Q548 328 548 237H162Q164 160 202.0 109.5Q240 59 316 59Q419 59 453 162ZM314 463Q244 463 207.0 417.0Q170 371 164 305H458Q458 349 440.5 384.5Q423 420 391.0 441.5Q359 463 314 463Z"></path><path class="ink" transform="translate(1854 0)" d="M268 599V699H368V599ZM359 524V68H520V0H97V68H277V456H97V524Z"></path><path class="ink" transform="translate(2472 0)" d="M313 524H519V456H313V164Q313 106 343.0 83.5Q373 61 430 61Q456 61 478.0 63.5Q500 66 519 71V-2Q494 -9 470.0 -11.5Q446 -14 425 -14Q330 -14 280.0 25.0Q230 64 230 149V456H79V524H230V668H313Z"></path></g></svg>
@@ -38,6 +36,9 @@
     </button>
   </div>
 </header>
+
+<main id="main">
+<div class="hero" id="hero">
 
 <section class="words">
   <h1 class="h-display">Named agents.<br>Enforced approvals.<br>Evidence for<br class="m"> every change.</h1>
@@ -158,7 +159,7 @@
   <div class="tk-row" id="ticker" aria-live="off"></div>
 </footer>
 
-</main>
+</div>
 
 <div class="page" id="blocks">
 
@@ -391,9 +392,11 @@
     </div>
     <div class="steps">
       <button class="btn btn-ghost btn-md" type="button" onClick="{{wkToggle}}" style="flex: none; min-width: 76px">{{wkWord}}</button>
+      <div class="scrubs" role="group" aria-label="Stages of the change">
       <template data-for="wkSteps" data-as="a">
-        <button class="{{a.cls}}" type="button" onClick="{{a.pick}}"><i><b style="width: {{a.w}}"></b></i><span>{{a.name}}</span></button>
+        <button class="{{a.cls}}" type="button" aria-current="{{a.cur}}" onClick="{{a.pick}}"><i><b style="width: {{a.w}}"></b></i><span>{{a.name}}</span></button>
       </template>
+      </div>
     </div>
     <div class="split" style="grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: 48px; padding: 32px 24px 24px">
       <div style="display: flex; flex-direction: column; gap: 12px; min-height: 150px">
@@ -453,18 +456,19 @@
 <svg role="img" aria-label="From Review to Code host" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 832px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-6" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-6)"></path></svg>
 <svg role="img" aria-label="From Code host to A person" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 976px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-7" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-7)"></path></svg>
 <svg role="img" aria-label="From Dev agent to Egress proxy, for every outbound connection" width="8" height="39" viewBox="0 0 8 39" preserveAspectRatio="none" style="position: absolute; left: 340px; top: 176px; width: 8px; height: 39px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-8" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 35" marker-end="url(#dc-arrow-head-filled-8)"></path></svg>
-<button class="{{dg.tracker.cls}}" type="button" onClick="{{dg.tracker.pick}}" style="left: 0px; top: 40px; width: 112px; height: 136px"><span><b>Tracker</b><br><span class="sub">the ticket</span><br><i>{{dg.tracker.tag}}</i></span></button>
-<button class="{{dg.manager.cls}}" type="button" onClick="{{dg.manager.pick}}" style="left: 144px; top: 40px; width: 112px; height: 136px"><svg class="fig" data-role="manager" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="37" width="4" height="10" rx="1"></rect><rect class="leg legB" x="17" y="37" width="4" height="10" rx="1"></rect><rect class="body" x="8.5" y="18" width="15" height="20" rx="2"></rect><rect class="trim" x="15.25" y="18" width="1.5" height="20"></rect><rect class="head" x="10" y="5" width="12" height="12" rx="2"></rect><rect class="cap" x="9" y="3" width="14" height="3.5" rx="1"></rect><rect class="eye" x="16.5" y="9.5" width="2" height="2.5"></rect><rect class="eye" x="20" y="9.5" width="2" height="2.5"></rect><g class="tool"><rect class="paper" x="21" y="21" width="8" height="10" rx="0.5"></rect><rect class="pline" x="22.5" y="23.5" width="5" height="1"></rect><rect class="pline" x="22.5" y="26" width="4" height="1"></rect><rect class="pline" x="22.5" y="28.5" width="5" height="1"></rect></g></svg><span><b>Manager</b><br><span class="sub">nord-api-manager</span><br><i>{{dg.manager.tag}}</i></span></button>
-<button class="{{dg.agent.cls}}" type="button" onClick="{{dg.agent.pick}}" style="left: 288px; top: 40px; width: 112px; height: 136px"><svg class="fig" data-role="dev" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="36" width="4" height="11" rx="1"></rect><rect class="leg legB" x="17" y="36" width="4" height="11" rx="1"></rect><rect class="body" x="9" y="20" width="14" height="17" rx="2"></rect><rect class="apron" x="11" y="25" width="10" height="12" rx="1"></rect><rect class="head" x="10" y="7" width="12" height="12" rx="2"></rect><rect class="band" x="10" y="7" width="12" height="3" rx="1"></rect><rect class="eye" x="16.5" y="12" width="2" height="2.5"></rect><rect class="eye" x="20" y="12" width="2" height="2.5"></rect><g class="tool"><rect class="handle" x="24" y="14" width="2" height="15" rx="0.5"></rect><rect class="hhead" x="21.5" y="11.5" width="7" height="4" rx="0.5"></rect></g></svg><span><b>Dev agent</b><br><span class="sub">in a container</span><br><i>{{dg.agent.tag}}</i></span></button>
-<button class="{{dg.scan.cls}}" type="button" onClick="{{dg.scan.pick}}" style="left: 432px; top: 40px; width: 112px; height: 136px"><span><b>Scan</b><br><span class="sub">secret scan, no network</span><br><i>{{dg.scan.tag}}</i></span></button>
-<button class="{{dg.finish.cls}}" type="button" onClick="{{dg.finish.pick}}" style="left: 576px; top: 40px; width: 112px; height: 136px"><span><b>Finish</b><br><span class="sub">push check, then push</span><br><i>{{dg.finish.tag}}</i></span></button>
-<button class="{{dg.review.cls}}" type="button" onClick="{{dg.review.pick}}" style="left: 720px; top: 40px; width: 112px; height: 136px"><svg class="fig" data-role="qa" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="36" width="4" height="11" rx="1"></rect><rect class="leg legB" x="17" y="36" width="4" height="11" rx="1"></rect><rect class="body" x="9" y="20" width="14" height="17" rx="2"></rect><rect class="trim" x="9" y="30" width="14" height="1.5"></rect><rect class="head" x="10" y="7" width="12" height="12" rx="2"></rect><rect class="visor" x="15" y="10.5" width="8" height="4" rx="1"></rect><g class="tool"><rect class="handle" x="22.5" y="25" width="2" height="9" rx="0.5" transform="rotate(-30 23.5 29.5)"></rect><circle class="glass" cx="27.5" cy="21" r="4"></circle></g></svg><span><b>Review</b><br><span class="sub">nord-api-qa</span><br><i>{{dg.review.tag}}</i></span></button>
-<button class="{{dg.host.cls}}" type="button" onClick="{{dg.host.pick}}" style="left: 864px; top: 40px; width: 112px; height: 136px"><span><b>Code host</b><br><span class="sub">rulesets</span><br><i>{{dg.host.tag}}</i></span></button>
-<button class="{{dg.person.cls}}" type="button" onClick="{{dg.person.pick}}" style="left: 1008px; top: 40px; width: 112px; height: 136px"><span><b>A person</b><br><span class="sub">approves, merges</span><br><i>{{dg.person.tag}}</i></span></button>
-<button class="{{dg.proxy.cls}}" type="button" onClick="{{dg.proxy.pick}}" style="left: 288px; top: 216px; width: 112px; height: 104px"><span><b>Egress proxy</b><br><span class="sub">the lane's list only</span><br><i>{{dg.proxy.tag}}</i></span></button>
-<button class="{{dg.ledger.cls}}" type="button" onClick="{{dg.ledger.pick}}" style="left: 0px; top: 328px; width: 1120px; height: 44px; flex-direction: row; gap: 16px"><span><b>The ledger</b> <span class="sub">one record per change, written as the work happens</span> <i>{{dg.ledger.tag}}</i></span></button>
-<div style="position: absolute; left: 432px; top: 216px; width: 688px; height: 104px; box-sizing: border-box; padding: 12px 16px; border: 1px solid var(--rule); display: flex; flex-direction: column; gap: 4px; overflow: hidden"><p class="label">{{dName}}</p><p class="small">{{dText}}</p></div>
+<button class="{{dg.tracker.cls}}" type="button" aria-pressed="{{dg.tracker.on}}" aria-controls="dg-detail" onClick="{{dg.tracker.pick}}" style="left: 0px; top: 40px; width: 112px; height: 136px"><span><b>Tracker</b><br><span class="sub">the ticket</span><br><i>{{dg.tracker.tag}}</i></span></button>
+<button class="{{dg.manager.cls}}" type="button" aria-pressed="{{dg.manager.on}}" aria-controls="dg-detail" onClick="{{dg.manager.pick}}" style="left: 144px; top: 40px; width: 112px; height: 136px"><svg class="fig" data-role="manager" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="37" width="4" height="10" rx="1"></rect><rect class="leg legB" x="17" y="37" width="4" height="10" rx="1"></rect><rect class="body" x="8.5" y="18" width="15" height="20" rx="2"></rect><rect class="trim" x="15.25" y="18" width="1.5" height="20"></rect><rect class="head" x="10" y="5" width="12" height="12" rx="2"></rect><rect class="cap" x="9" y="3" width="14" height="3.5" rx="1"></rect><rect class="eye" x="16.5" y="9.5" width="2" height="2.5"></rect><rect class="eye" x="20" y="9.5" width="2" height="2.5"></rect><g class="tool"><rect class="paper" x="21" y="21" width="8" height="10" rx="0.5"></rect><rect class="pline" x="22.5" y="23.5" width="5" height="1"></rect><rect class="pline" x="22.5" y="26" width="4" height="1"></rect><rect class="pline" x="22.5" y="28.5" width="5" height="1"></rect></g></svg><span><b>Manager</b><br><span class="sub">nord-api-manager</span><br><i>{{dg.manager.tag}}</i></span></button>
+<button class="{{dg.agent.cls}}" type="button" aria-pressed="{{dg.agent.on}}" aria-controls="dg-detail" onClick="{{dg.agent.pick}}" style="left: 288px; top: 40px; width: 112px; height: 136px"><svg class="fig" data-role="dev" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="36" width="4" height="11" rx="1"></rect><rect class="leg legB" x="17" y="36" width="4" height="11" rx="1"></rect><rect class="body" x="9" y="20" width="14" height="17" rx="2"></rect><rect class="apron" x="11" y="25" width="10" height="12" rx="1"></rect><rect class="head" x="10" y="7" width="12" height="12" rx="2"></rect><rect class="band" x="10" y="7" width="12" height="3" rx="1"></rect><rect class="eye" x="16.5" y="12" width="2" height="2.5"></rect><rect class="eye" x="20" y="12" width="2" height="2.5"></rect><g class="tool"><rect class="handle" x="24" y="14" width="2" height="15" rx="0.5"></rect><rect class="hhead" x="21.5" y="11.5" width="7" height="4" rx="0.5"></rect></g></svg><span><b>Dev agent</b><br><span class="sub">in a container</span><br><i>{{dg.agent.tag}}</i></span></button>
+<button class="{{dg.scan.cls}}" type="button" aria-pressed="{{dg.scan.on}}" aria-controls="dg-detail" onClick="{{dg.scan.pick}}" style="left: 432px; top: 40px; width: 112px; height: 136px"><span><b>Scan</b><br><span class="sub">secret scan, no network</span><br><i>{{dg.scan.tag}}</i></span></button>
+<button class="{{dg.finish.cls}}" type="button" aria-pressed="{{dg.finish.on}}" aria-controls="dg-detail" onClick="{{dg.finish.pick}}" style="left: 576px; top: 40px; width: 112px; height: 136px"><span><b>Finish</b><br><span class="sub">push check, then push</span><br><i>{{dg.finish.tag}}</i></span></button>
+<button class="{{dg.review.cls}}" type="button" aria-pressed="{{dg.review.on}}" aria-controls="dg-detail" onClick="{{dg.review.pick}}" style="left: 720px; top: 40px; width: 112px; height: 136px"><svg class="fig" data-role="qa" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="36" width="4" height="11" rx="1"></rect><rect class="leg legB" x="17" y="36" width="4" height="11" rx="1"></rect><rect class="body" x="9" y="20" width="14" height="17" rx="2"></rect><rect class="trim" x="9" y="30" width="14" height="1.5"></rect><rect class="head" x="10" y="7" width="12" height="12" rx="2"></rect><rect class="visor" x="15" y="10.5" width="8" height="4" rx="1"></rect><g class="tool"><rect class="handle" x="22.5" y="25" width="2" height="9" rx="0.5" transform="rotate(-30 23.5 29.5)"></rect><circle class="glass" cx="27.5" cy="21" r="4"></circle></g></svg><span><b>Review</b><br><span class="sub">nord-api-qa</span><br><i>{{dg.review.tag}}</i></span></button>
+<button class="{{dg.host.cls}}" type="button" aria-pressed="{{dg.host.on}}" aria-controls="dg-detail" onClick="{{dg.host.pick}}" style="left: 864px; top: 40px; width: 112px; height: 136px"><span><b>Code host</b><br><span class="sub">rulesets</span><br><i>{{dg.host.tag}}</i></span></button>
+<button class="{{dg.person.cls}}" type="button" aria-pressed="{{dg.person.on}}" aria-controls="dg-detail" onClick="{{dg.person.pick}}" style="left: 1008px; top: 40px; width: 112px; height: 136px"><span><b>A person</b><br><span class="sub">approves, merges</span><br><i>{{dg.person.tag}}</i></span></button>
+<button class="{{dg.proxy.cls}}" type="button" aria-pressed="{{dg.proxy.on}}" aria-controls="dg-detail" onClick="{{dg.proxy.pick}}" style="left: 288px; top: 216px; width: 112px; height: 104px"><span><b>Egress proxy</b><br><span class="sub">the lane's list only</span><br><i>{{dg.proxy.tag}}</i></span></button>
+<button class="{{dg.ledger.cls}}" type="button" aria-pressed="{{dg.ledger.on}}" aria-controls="dg-detail" onClick="{{dg.ledger.pick}}" style="left: 0px; top: 328px; width: 1120px; height: 44px; flex-direction: row; gap: 16px"><span><b>The ledger</b> <span class="sub">one record per change, written as the work happens</span> <i>{{dg.ledger.tag}}</i></span></button>
+<div id="dg-detail" style="position: absolute; left: 432px; top: 216px; width: 688px; height: 104px; box-sizing: border-box; padding: 12px 16px; border: 1px solid var(--rule); display: flex; flex-direction: column; gap: 4px; overflow: hidden"><p class="label">{{dName}}</p><p class="small">{{dText}}</p></div>
 </div></div>
+  <p class="sr-only" role="status" aria-live="polite">{{say}}</p>
   <div class="split" style="grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: 24px; row-gap: 24px; margin-top: 32px">
     <div class="scroll" style="background: var(--surface-sunken); border: 1px solid var(--rule)">
       <div style="min-width: 640px">
@@ -565,14 +569,16 @@
   </div>
 </section>
 
-<footer class="ft wrap">
+</div>
+</main>
+
+<footer class="ft wrap page" id="site-footer">
   <div class="ft-cols">
     <div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start">
-      <a class="wm" href="#hero" aria-label="Sveit, back to the top" style="height: 20px"><svg width="66.3" height="20" viewBox="0 0 106.09 32" role="img" aria-label="Sveit" style="height: 20px"><g transform="translate(0 28) scale(0.034335 -0.034335)"><path d="M523.2 349.5 L248.5 174.8 L523.2 0.0 L370.5 0.0 L95.8 174.8 L370.5 349.5 L95.8 524.2 L370.5 699.0 L523.2 699.0 L248.5 524.2 Z"></path><path transform="translate(618 0)" d="M547 524 355 0H263L71 524H160L311 100L461 524Z"></path><path transform="translate(1236 0)" d="M537 162Q524 80 464.5 31.0Q405 -18 313 -18Q234 -18 181.0 17.5Q128 53 101.5 115.0Q75 177 75 257Q75 345 105.0 408.0Q135 471 189.0 505.5Q243 540 315 540Q396 540 447.5 502.0Q499 464 523.5 396.0Q548 328 548 237H162Q164 160 202.0 109.5Q240 59 316 59Q419 59 453 162ZM314 463Q244 463 207.0 417.0Q170 371 164 305H458Q458 349 440.5 384.5Q423 420 391.0 441.5Q359 463 314 463Z"></path><path transform="translate(1854 0)" d="M268 599V699H368V599ZM359 524V68H520V0H97V68H277V456H97V524Z"></path><path transform="translate(2472 0)" d="M313 524H519V456H313V164Q313 106 343.0 83.5Q373 61 430 61Q456 61 478.0 63.5Q500 66 519 71V-2Q494 -9 470.0 -11.5Q446 -14 425 -14Q330 -14 280.0 25.0Q230 64 230 149V456H79V524H230V668H313Z"></path></g></svg></a>
+      <a class="wm" href="#hero" aria-label="Sveit, back to the top"><svg width="66.3" height="20" viewBox="0 0 106.09 32" role="img" aria-label="Sveit" style="height: 20px"><g transform="translate(0 28) scale(0.034335 -0.034335)"><path d="M523.2 349.5 L248.5 174.8 L523.2 0.0 L370.5 0.0 L95.8 174.8 L370.5 349.5 L95.8 524.2 L370.5 699.0 L523.2 699.0 L248.5 524.2 Z"></path><path transform="translate(618 0)" d="M547 524 355 0H263L71 524H160L311 100L461 524Z"></path><path transform="translate(1236 0)" d="M537 162Q524 80 464.5 31.0Q405 -18 313 -18Q234 -18 181.0 17.5Q128 53 101.5 115.0Q75 177 75 257Q75 345 105.0 408.0Q135 471 189.0 505.5Q243 540 315 540Q396 540 447.5 502.0Q499 464 523.5 396.0Q548 328 548 237H162Q164 160 202.0 109.5Q240 59 316 59Q419 59 453 162ZM314 463Q244 463 207.0 417.0Q170 371 164 305H458Q458 349 440.5 384.5Q423 420 391.0 441.5Q359 463 314 463Z"></path><path transform="translate(1854 0)" d="M268 599V699H368V599ZM359 524V68H520V0H97V68H277V456H97V524Z"></path><path transform="translate(2472 0)" d="M313 524H519V456H313V164Q313 106 343.0 83.5Q373 61 430 61Q456 61 478.0 63.5Q500 66 519 71V-2Q494 -9 470.0 -11.5Q446 -14 425 -14Q330 -14 280.0 25.0Q230 64 230 149V456H79V524H230V668H313Z"></path></g></svg></a>
       <p class="small muted" style="max-width: 360px">Named agents. Enforced approvals. Evidence for every change.</p>
-      <a class="btn" href="mailto:hello@sveit.org?subject=Pilot%20conversation" style="margin-top: 8px">Request a pilot conversation</a>
     </div>
-    <nav aria-label="On this page" style="display: flex; flex-direction: column">
+    <nav class="ft-nav" aria-label="On this page">
       <p class="label" style="margin-bottom: 12px">On this page</p>
       <a class="ft-l" href="#problem">The problem</a>
       <a class="ft-l" href="#troop">The troop</a>
@@ -583,7 +589,8 @@
     </nav>
     <div style="display: flex; flex-direction: column">
       <p class="label" style="margin-bottom: 12px">Contact</p>
-      <a class="ft-l" href="mailto:hello@sveit.org">hello@sveit.org</a>
+      <a class="ft-l" href="mailto:hello@sveit.org?subject=Pilot%20conversation">Request a pilot conversation</a>
+      <span class="ft-mail"><a class="ft-l" href="mailto:hello@sveit.org">hello@sveit.org</a><button class="ft-l ft-copy" type="button" onClick="{{ftCopyAddr}}">{{ftCopyWord}}</button></span>
       <a class="ft-l" href="https://github.com/sveit-dev">GitHub →</a>
     </div>
   </div>
@@ -592,10 +599,9 @@
     <button class="btn btn-ghost btn-md" type="button" onClick="{{toggleTheme}}">{{themeWord}}</button>
   </div>
 </footer>
-</div>
 
-<script src="js/worlds.js?v=20261204-7" defer></script>
-<script src="js/hero.js?v=20261204-7" defer></script>
-<script src="js/blocks.js?v=20261204-7" defer></script>
+<script src="js/worlds.js?v=20261211-a1" defer></script>
+<script src="js/hero.js?v=20261211-a1" defer></script>
+<script src="js/blocks.js?v=20261211-a1" defer></script>
 </body>
 </html>
