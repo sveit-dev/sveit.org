@@ -27,9 +27,15 @@
   var seq = 0;
   var cam = { x: 86, dur: 0 };
 
-  function pad(v) { return (v < 10 ? '0' : '') + v; }
-  function hms(d) { d = d || new Date(); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds()); }
-  function pr(t) { return '#' + (409 + t - 144); }
+  /* the specimen (js/specimen.js) names the ticket, the pull request and the seed; the ticker runs on its replay clock */
+  var SP = window.SVEIT_SPECIMEN || null;
+  var N0 = SP ? SP.ticketNo : 144, PR0 = SP ? SP.prNo : 409;
+  function rtime(sec) {
+    if (SP) return SP.replay.fmt(sec == null ? SP.replay.now() : sec);
+    var d = new Date(Date.now() + (sec || 0) * 1000), p = function (v) { return (v < 10 ? '0' : '') + v; };
+    return p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds());
+  }
+  function pr(t) { return '#' + (PR0 + t - N0); }
   function hash(n) { return ((n * 2654435761) >>> 0).toString(16).padStart(8, '0').slice(0, 7); }
 
   /* ---------- rendering ---------- */
@@ -69,10 +75,10 @@
     if (waitEl) waitEl.textContent = n ? n + ' waiting on k.vale' : 'nothing waits on a person';
   }
 
-  function ev(identity, action, ticket, refs, tone, when) {
+  function ev(identity, action, ticket, refs, tone, sec) {
     var row = document.createElement('span');
     row.className = 'tk-ev new ' + (tone || '');
-    [hms(when), identity, action, ticket, refs].forEach(function (t, i) {
+    [rtime(sec), identity, action, ticket, refs].forEach(function (t, i) {
       var s = document.createElement('span');
       if (i === 2) s.className = 'act';
       s.textContent = t;
@@ -109,39 +115,31 @@
   }
 
   function seed() {
-    var now = Date.now();
-    [
-      [233, 'k.vale', 'merge', 'NRD-143', '#408', 't-green'],
-      [188, 'nord-api-manager', 'dispatch', 'NRD-146', 'delegated by k.vale', ''],
-      [142, 'nord-api-dev', 'policy_block', 'NRD-141', 'push check · deploy/api.yaml', 't-oxide'],
-      [97, 'nord-api-dev', 'commit', 'NRD-144', '7f3c2a1', ''],
-      [61, 'nord-api-qa', 'review', 'NRD-144', 'passed · 14 checks', 't-green'],
-      [38, 'nord-api-manager', 'approval', 'NRD-144', '#409 · one of two', 't-green']
-    ].forEach(function (r) { ev(r[1], r[2], r[3], r[4], r[5], new Date(now - r[0] * 1000)); });
+    (SP ? SP.seed : []).forEach(function (r) { ev(r[1], r[2], r[3], r[4], r[5], -r[0]); });
     Array.prototype.forEach.call(ticker.children, function (c) { c.classList.remove('new'); });
   }
 
   function cycle(n) {
     var T = function (k) { return 'NRD-' + (n + k); };
     return [
-      [0.2, camTo(86, 1500)],
+      [0.2, function () { camTo(86, 1500)(); if (n === N0 && SP && SP.firstApproval) ev.apply(null, SP.firstApproval); }],
       [3.0, function () { setFlags({ lamp: 'green', door: true }); setPin(pr(n) + ' · ' + T(0), 'green', 'merged by k.vale'); setWaiting(0); ev('k.vale', 'merge', T(0), pr(n), 't-green'); }],
       [5.5, function () { setFlags({ door: false, lamp: 'off' }); setPin(''); }],
       [6.0, function () { setFlags({ rig: false }); setFig('qa', F(DOOR, 'walk', T(1), '', '3000ms')); }],
       [6.5, function () { setFig('dev', F(SCAN, 'walk', T(2), '', '3000ms')); ev('nord-api-dev', 'commit', T(2), hash(n), ''); }],
-      [9.0, function () { setFig('qa', F(DOOR, 'wait', '', '', '0ms')); setFlags({ lamp: 'ochre' }); setPin(pr(n + 1) + ' · ' + T(1), 'ochre', 'waiting on k.vale'); setWaiting(1); ev('nord-api-qa', 'review', T(1), 'passed · ' + pr(n + 1), 't-green'); }],
+      [9.0, function () { setFig('qa', F(DOOR, 'wait', '', '', '0ms')); setFlags({ lamp: 'ochre' }); setPin(pr(n + 1) + ' · ' + T(1), 'ochre', 'waiting on k.vale'); setWaiting(1); ev('nord-api-qa', 'review_posted', T(1), 'verification · no findings', 't-green'); ev('nord-api-manager', 'approval', T(1), pr(n + 1) + ' · one of two', 't-green'); }],
       [9.5, function () { setFlags({ scan: true }); setFig('dev', F(SCAN, 'wait', T(2), '', '0ms')); }],
       [10.5, function () { setFig('qa', F(RIG, 'walk', '', 'l', '3000ms')); }],
       [10.5, camTo(63.6, 3000)],
-      [12.5, function () { setFlags({ scan: false }); setFig('dev', F(DROP, 'walk', T(2), '', '2500ms')); ev('sveit', 'scan', T(2), 'passed · no secrets · no protected paths', 't-green'); }],
+      [12.5, function () { setFlags({ scan: false }); setFig('dev', F(DROP, 'walk', T(2), '', '2500ms')); }],
       [13.5, function () { setFig('qa', F(RIG, 'wait', '', '', '0ms')); }],
-      [15.0, function () { setFlags({ rig: true }); setFig('dev', F(DROP, 'wait', T(2), 'l', '0ms')); ev('sveit', 'checks', T(2), 'running · 14 checks', ''); }],
+      [15.0, function () { setFlags({ rig: true }); setFig('dev', F(DROP, 'wait', T(2), 'l', '0ms')); ev('nord-api-dev', 'pr_opened', T(2), 'scan and push check passed · ' + pr(n + 2), 't-green'); }],
       [16.5, function () { setFig('mgr', F(HAND, 'walk', T(4), '', '3000ms')); }],
       [16.5, camTo(32, 3000)],
       [17.0, function () { setFig('qa', F(RIG, 'lens', T(2), '', '0ms')); setFig('dev', F(BENCH1, 'walk', '', 'l', '3500ms')); }],
       [19.5, function () { setFig('mgr', F(HAND, 'wait', T(4), '', '0ms')); }],
       [20.5, function () { setFig('dev', F(BENCH1, 'hammer', T(4), '', '0ms')); setFig('mgr', F(LECT, 'walk', '', 'l', '3000ms')); ev('nord-api-manager', 'dispatch', T(4), 'delegated by k.vale', ''); }],
-      [21.0, function () { ev('sveit', 'checks', T(2), 'passed · 14 checks · 3m 48s', 't-green'); }],
+      [21.0, function () { ev('k.vale', 'approval', T(1), pr(n + 1) + ' · a person', 't-green'); ev('nord-api-dev', 'pr_ready', T(2), pr(n + 2) + ' · 14 required checks passed', 't-green'); }],
       [22.0, function () { setFig('dev2', F(SCAN, 'walk', T(3), '', '3000ms')); ev('nord-api-dev', 'commit', T(3), hash(n + 1), ''); }],
       [22.0, camTo(52, 3000)],
       [23.5, function () { setFig('mgr', F(LECT, 'read', T(5), '', '0ms')); }],
@@ -150,17 +148,17 @@
       [25.0, function () { setFlags({ scan: true }); setFig('dev2', F(SCAN, 'wait', T(3), '', '0ms')); }],
       [26.5, function () { setFlags({ door: false, lamp: 'off' }); setPin(''); }],
       [27.0, function () { setFlags({ rig: false }); setFig('qa', F(DOOR, 'walk', T(2), '', '3000ms')); }],
-      [28.0, function () { setFlags({ scan: false }); setFig('dev2', F(DROP, 'walk', T(3), '', '2500ms')); ev('sveit', 'scan', T(3), 'passed · no secrets · no protected paths', 't-green'); }],
-      [30.0, function () { setFig('qa', F(DOOR, 'wait', '', '', '0ms')); setFlags({ lamp: 'ochre' }); setPin(pr(n + 2) + ' · ' + T(2), 'ochre', 'waiting on k.vale'); setWaiting(1); ev('nord-api-qa', 'review', T(2), 'passed · ' + pr(n + 2), 't-green'); }],
-      [30.5, function () { setFlags({ rig: true }); setFig('dev2', F(DROP, 'wait', T(3), 'l', '0ms')); ev('sveit', 'checks', T(3), 'running · 14 checks', ''); }],
+      [28.0, function () { setFlags({ scan: false }); setFig('dev2', F(DROP, 'walk', T(3), '', '2500ms')); }],
+      [30.0, function () { setFig('qa', F(DOOR, 'wait', '', '', '0ms')); setFlags({ lamp: 'ochre' }); setPin(pr(n + 2) + ' · ' + T(2), 'ochre', 'waiting on k.vale'); setWaiting(1); ev('nord-api-qa', 'review_posted', T(2), 'verification · no findings', 't-green'); ev('nord-api-manager', 'approval', T(2), pr(n + 2) + ' · one of two', 't-green'); }],
+      [30.5, function () { setFlags({ rig: true }); setFig('dev2', F(DROP, 'wait', T(3), 'l', '0ms')); ev('nord-api-dev', 'pr_opened', T(3), 'scan and push check passed · ' + pr(n + 3), 't-green'); }],
       [31.5, function () { setFig('qa', F(RIG, 'walk', '', 'l', '3000ms')); }],
       [31.5, camTo(66, 3000)],
       [33.0, function () { setFig('mgr', F(HAND, 'walk', T(5), '', '3000ms')); }],
       [34.5, function () { setFig('qa', F(RIG, 'lens', T(3), '', '0ms')); setFig('dev2', F(BENCH2, 'walk', '', 'l', '3500ms')); }],
       [35.0, camTo(32, 2000)],
       [36.0, function () { setFig('mgr', F(HAND, 'wait', T(5), '', '0ms')); }],
-      [38.0, function () { setFig('dev2', F(BENCH2, 'hammer', T(5), '', '0ms')); setFig('mgr', F(LECT, 'walk', '', 'l', '3000ms')); ev('nord-api-manager', 'dispatch', T(5), 'delegated by k.vale', ''); ev('sveit', 'checks', T(3), 'passed · 14 checks · 4m 02s', 't-green'); }],
-      [41.0, function () { setFig('mgr', F(LECT, 'read', T(6), '', '0ms')); }],
+      [38.0, function () { setFig('dev2', F(BENCH2, 'hammer', T(5), '', '0ms')); setFig('mgr', F(LECT, 'walk', '', 'l', '3000ms')); ev('nord-api-manager', 'dispatch', T(5), 'delegated by k.vale', ''); ev('nord-api-dev', 'pr_ready', T(3), pr(n + 3) + ' · 14 required checks passed', 't-green'); }],
+      [41.0, function () { setFig('mgr', F(LECT, 'read', T(6), '', '0ms')); ev('k.vale', 'approval', T(2), pr(n + 2) + ' · a person', 't-green'); }],
       [43.0, function () { run(cycle(n + 2)); }]
     ];
   }
@@ -268,13 +266,13 @@
   labelTheme();
 
   /* ---------- start ---------- */
-  initial(144);
+  initial(N0);
   var saved = null;
   try { saved = localStorage.getItem('sveit-world'); } catch (e) {}
   applyWorld(saved || 'workshop');
   seed();
   placeCamera();
   window.addEventListener('resize', function () { var d = cam.dur; cam.dur = 0; placeCamera(); cam.dur = d; });
-  if (!reduced) run(cycle(144));
+  if (!reduced) run(cycle(N0));
   window.addEventListener('pagehide', function () { alive = false; clearTimeout(timer); });
 })();

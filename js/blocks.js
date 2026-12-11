@@ -1,11 +1,13 @@
 /* Sveit site: the blocks under the hero. No build step.
    The markup in index.html carries {{holes}}, data-if and <template data-for>; the small binder at the foot of
    this file fills them from Component.renderVals() and keeps the elements in place, so transitions hold.
+   The specimen, one change from ticket to merge, is defined once in js/specimen.js.
    Project nord, lane api, the owners and every figure in the specimens are invented. */
 (function () {
   'use strict';
   var root = document.getElementById('blocks');
-  if (!root) return;
+  var SP = window.SVEIT_SPECIMEN;
+  if (!root || !SP) return;
 
   var schedule = function () {};
   function Base() { this.props = {}; this.state = {}; }
@@ -16,7 +18,7 @@
 
 class Component extends Base {
   S() {
-    return Object.assign({ theme: null, step: 0, playing: true, asker: 'client', rows: null, sel: null, clock: 0, n: 0, t: 0 }, this.extDefaults ? this.extDefaults() : {}, this.state || {});
+    return Object.assign({ theme: null, step: 0, playing: true, asker: 'client', rows: null, selRow: null, clock: 0, n: 0, t: 0 }, this.extDefaults ? this.extDefaults() : {}, this.state || {});
   }
   componentDidMount() {
     let still = false;
@@ -31,96 +33,48 @@ class Component extends Base {
     const t = s.t + 1;
     const next = { t: t };
     if (s.playing && t % 2 === 0) next.step = s.step >= 9 ? 0 : s.step + 1;
-    if (t % 4 === 0 && !this.ownEvents) Object.assign(next, this.arrive(s));
     this.setState(next);
   }
   row(id, sec, who, act, ticket, refs, extra) {
     return { id: id, sec: sec, who: who, act: act, ticket: ticket, refs: refs, extra: extra || [] };
   }
   seed() {
-    return [
-      this.row('s1', -38, 'nord-api-manager', 'approval', 'NRD-144', '#409 · one of two'),
-      this.row('s2', -61, 'nord-api-qa', 'review', 'NRD-144', 'passed · 14 checks'),
-      this.row('s3', -97, 'nord-api-dev', 'commit', 'NRD-144', '7f3c2a1'),
-      this.row('s4', -142, 'nord-api-dev', 'policy_block', 'NRD-141', 'push check · deploy/api.yaml', [['Refused by', 'push check', 'outside the agent'], ['Reason', 'protected path', 'it waits for a person']]),
-      this.row('s5', -188, 'nord-api-manager', 'dispatch', 'NRD-146', 'delegated by k.vale'),
-      this.row('s6', -233, 'k.vale', 'merge', 'NRD-143', '#408')
-    ];
-  }
-  arrive(s) {
-    const rows = s.rows || this.seed();
-    const k = s.n;
-    const cyc = Math.floor(k / 6);
-    const tk = (d) => 'NRD-' + (146 + cyc + d);
-    const pr = '#' + (410 + cyc);
-    const hash = ['9c1e7d3', '4ab02f8', 'e77a310', '1d5c9b6'][cyc % 4];
-    const d = [
-      ['nord-api-dev', 'commit', tk(0), hash],
-      ['sveit', 'scan', tk(0), 'passed · no secrets'],
-      ['nord-api-qa', 'review', tk(0), 'passed · 14 checks'],
-      ['nord-api-manager', 'dispatch', tk(3), 'delegated by k.vale'],
-      ['k.vale', 'approval', tk(0), pr],
-      ['k.vale', 'merge', tk(0), pr]
-    ][k % 6];
-    const clock = s.clock + 23 + (k % 3) * 9;
-    const r = this.row('a' + k, clock, d[0], d[1], d[2], d[3]);
-    return { rows: [r].concat(rows).slice(0, 8), clock: clock, n: k + 1 };
-  }
-  attempt(kind) {
-    const s = this.S();
-    const rows = s.rows || this.seed();
-    const d = {
-      push: ['push to main · no token', [['Refused by', 'code host ruleset', 'a person makes every merge'], ['Agent held', 'no repository token', 'agent phase']]],
-      egress: ['egress · unlisted host', [['Refused by', 'egress proxy', 'outside the agent'], ['Reason', 'host not on the list', 'of the lane']]],
-      secret: ['secret scan · config/dev.env', [['Refused by', 'secret scan', 'before the push'], ['Reason', 'key found in the diff', 'nothing reached the code host']]]
-    }[kind];
-    const clock = s.clock + 7;
-    const r = this.row('x' + kind + clock, clock, 'nord-api-dev', 'policy_block', 'NRD-147', d[0], d[1]);
-    this.setState({ rows: [r].concat(rows).slice(0, 8), clock: clock, sel: r.id });
+    if (!this.seedRows) this.seedRows = SP.seed.slice().reverse().map((r, i) => this.row('s' + i, -r[0], r[1], r[2], r[3], r[4], r[6]));
+    return this.seedRows;
   }
   baseVals() {
     const s = this.S();
     const theme = s.theme || this.props.theme || (this.themeDefault ? this.themeDefault() : 'light');
-    const step = this.stepOverride != null ? this.stepOverride : Math.min(s.step, 7);
+    const R = SP.replay;
+    const M = SP.ids.manager, D = SP.ids.dev, O = SP.owner;
 
-    const EV = [
-      ['13:22', 'nord-api-manager', 'Takes NRD-144 from the tracker and asks the lane owner one question, with options.', 'queued', 'muted'],
-      ['13:24', 'k.vale', 'Answers from Telegram. The answer is posted on the ticket.', '', ''],
-      ['13:31', 'nord-api-dev', 'Writes the change in a container that holds no repository token.', 'running', ''],
-      ['13:43', 'sveit', 'Runs the push check and the secret scan, outside the agent.', 'passed', 'green'],
-      ['13:44', 'nord-api-dev', "Draft pull request #409 opens under the identity's own name.", 'review', 'ochre'],
-      ['13:58', 'nord-api-qa', 'Reviews as a second identity and runs 14 checks.', 'passed', 'green'],
-      ['14:06', 'k.vale', 'Approves. The change touches a protected path, so it waited for a person.', 'approved', 'green'],
-      ['14:09', 'k.vale', 'Merges. The record closes with its cost.', 'merged', 'green']
-    ];
-    const evs = EV.map((e, i) => ({
-      time: e[0], who: e[1], text: e[2], status: e[3],
-      cls: 'a-ev' + (i === step ? ' now' : i > step ? ' todo' : ''),
-      stCls: 'status ' + (i > step || !e[3] ? 'hid' : e[4]),
-      pick: () => this.setState({ step: i, playing: false })
-    }));
+    /* the record of the specimen; on the work floor each field, and each part of the checks, fills at its point */
+    const bc = (f) => (f.key === 'checks' ? '' : 'faint');
+    const OK = ['agentApproval', 'personApproval', 'merge'];
+    const p = this.wkP == null ? 99 : this.wkP;
+    const FILL = { ticket: [0], identity: [10], commits: [13], checks: [22, 33, 40], agentApproval: [44], personApproval: [50], merge: [53], cost: [53] };
+    const recFields = SP.record.filter((f) => !f.pilot).map((f) => {
+      const at = FILL[f.key];
+      if (p < at[0]) return { label: f.label, a: 'not yet', b: '', c: '', bc: 'faint', cls: 'rec-row dim' };
+      const part = (i, x) => (at[i] == null || p >= at[i] ? x : '');
+      return { label: f.label, a: f.a, b: part(1, f.b), c: part(2, f.c), bc: bc(f), cls: 'rec-row' + (OK.indexOf(f.key) >= 0 ? ' ok' : '') };
+    });
+    const RS = p < 10 ? ['queued', 'muted'] : p < 34 ? ['running', ''] : p < 40 ? ['pr open', ''] : p < 44 ? ['review', ''] : p < 53 ? ['waits on ' + O, 'ochre'] : ['merged', 'green'];
 
-    const FULL = [
-      ['Ticket', 0, 'NRD-144', 'Linear', ''],
-      ['Identity', 2, 'nord-api-dev', 'owner k.vale', ''],
-      ['Commits', 3, '3 commits', '7f3c2a1', ''],
-      ['Checks', 3, 'push check passed', 'secret scan passed', '14 checks passed'],
-      ['Reviewed by', 5, 'nord-api-qa', 'second identity', ''],
-      ['Approved by', 6, 'k.vale', '2026-12-02 14:06 UTC', ''],
-      ['Merged by', 7, 'k.vale', '2026-12-02 14:09 UTC', ''],
-      ['Cost', 7, 'USD 1.84', '412k tokens', '11m 40s']
-    ];
-    const bc = (label) => (label === 'Checks' ? '' : 'faint');
-    const recFields = FULL.map((f) => step >= f[1]
-      ? { label: f[0], a: f[2], b: f[3], c: f[0] === 'Checks' && step < 5 ? '' : f[4], bc: bc(f[0]), cls: 'rec-row' + (f[1] >= 6 && f[0] !== 'Cost' ? ' ok' : '') }
-      : { label: f[0], a: 'not yet', b: '', c: '', bc: 'faint', cls: 'rec-row dim' });
-    const RS = [['queued', 'muted'], ['queued', 'muted'], ['running', ''], ['running', ''], ['review', 'ochre'], ['review', 'ochre'], ['approved', 'green'], ['merged', 'green']][step];
-
+    /* the four askers: each answer claims only what today's record holds */
     const ASK = {
-      client: ['The client, by contract', 'Was every merge reviewed by a person?', 'Yes. k.vale approved the change at 14:06 UTC and merged it at 14:09 UTC.', ['Approved by', 'Merged by']],
-      lead: ['The engineering lead, after an incident', 'Which change, whose agent, what did it cost?', 'NRD-144, written by nord-api-dev, whose standing owner is k.vale. It cost USD 1.84.', ['Ticket', 'Identity', 'Cost']],
-      security: ['The security reviewer', 'Who held the token and what could it reach?', 'The agent held no repository token. The push check and the secret scan ran outside it, and both passed.', ['Identity', 'Checks']],
-      auditor: ['The auditor or supervisor', 'Who requested it, who approved it, what was tested?', 'Requested in NRD-144 and approved by k.vale. The push check, the secret scan and 14 checks passed.', ['Ticket', 'Approved by', 'Checks']]
+      client: ['The client, by contract', 'Did a person approve and merge this change?',
+        'Yes. ' + M + ', an agent, reviewed it and approved as one of two at 13:58 UTC. ' + O + ', a person, approved at 14:06 UTC and merged at 14:09 UTC. The code host requires the approval of a person on every merge, and only people can merge.',
+        ['agentApproval', 'personApproval', 'merge']],
+      lead: ['The engineering lead, after an incident', 'Which change, whose agent, what did it cost?',
+        SP.ticket + ', written by ' + D + ', whose standing owner is ' + O + '. It cost ' + SP.cost + '.',
+        ['ticket', 'identity', 'cost']],
+      security: ['The security reviewer', 'Who held the token and what could it reach?',
+        'The record names the identity, ' + D + ', and the checks: the scan and the push check ran outside the agent and passed. Token scope is policy, the same for every job. The agent phase holds no repository token. Prepare and finish each get a token for this one repository that lives at most an hour. This change ran in container mode, where the agent phase can connect only through the egress proxy, to listed hosts on port 443: the model vendor and the role\'s allowlist. The record does not list tokens or connections. The egress proxy logs every connection with its host and size.',
+        ['identity', 'checks']],
+      auditor: ['The auditor or supervisor', 'Who requested it, who approved it, what was tested?',
+        'The record names ticket ' + SP.ticket + ', where the request was made. A requester field arrives in the pilot release. Approved by ' + M + ', an agent, as one of two, and by ' + O + ', a person. Tested: the secret scan, the push check and 14 required checks.',
+        ['ticket', 'agentApproval', 'personApproval', 'checks']]
     };
     const cur = ASK[s.asker] || ASK.client;
     const askers = Object.keys(ASK).map((k) => ({
@@ -128,38 +82,35 @@ class Component extends Base {
       cls: 'opt' + (k === s.asker ? ' on' : ''),
       pick: () => this.setState({ asker: k })
     }));
-    const askFields = FULL.map((f) => ({ label: f[0], a: f[2], b: f[3], c: f[4], bc: bc(f[0]), cls: 'rec-row' + (cur[3].indexOf(f[0]) >= 0 ? ' ok' : '') }));
+    const askFields = SP.record.map((f) => ({ label: f.label, a: f.a, b: f.b, c: f.c, bc: bc(f), cls: 'rec-row' + (f.pilot ? ' dim' : cur[3].indexOf(f.key) >= 0 ? ' ok' : '') }));
 
+    /* the ledger: a chosen row is kept as the row itself, so it stays chosen while rows arrive and after it scrolls out */
     const rows = s.rows || this.seed();
-    const sel = rows.find((r) => r.id === s.sel) || rows[0];
-    const tone = { merge: 'green', approval: 'green', review: 'green', scan: 'green', policy_block: 'oxide', reject: 'oxide' };
-    const word = { merge: ['merged', 'green'], approval: ['approved', 'green'], review: ['review', 'ochre'], scan: ['passed', 'green'], policy_block: ['blocked', 'oxide'], commit: ['running', ''], dispatch: ['queued', 'muted'], reject: ['stopped', 'oxide'] };
+    const sel = s.selRow || rows[0];
+    const tone = { merge: 'green', approval: 'green', review_posted: 'green', pr_opened: 'green', pr_ready: 'green', policy_block: 'oxide' };
+    const word = { merge: ['merged', 'green'], approval: ['approved', 'green'], review_posted: ['posted', 'green'], pr_opened: ['pr open', ''], pr_ready: ['ready', 'green'], policy_block: ['blocked', 'oxide'], commit: ['running', ''], dispatch: ['queued', 'muted'] };
     const sw = word[sel.act] || (sel.refs.indexOf('passed') === 0 ? ['passed', 'green'] : ['running', '']);
-    const role = (who) => (who === 'k.vale' ? 'lane owner' : who === 'sveit' ? 'platform' : 'owner k.vale');
+    const role = (who) => (who === O ? 'lane owner' : who === 'sveit' ? 'platform' : 'owner ' + O);
     const ledger = rows.map((r) => ({
-      time: this.hms(r.sec), who: r.who, act: r.act, ticket: r.ticket, refs: r.refs,
+      time: R.fmt(r.sec), who: r.who, act: r.act, ticket: r.ticket, refs: r.refs,
       cls: 'lrow' + (r.id === sel.id ? ' on' : ''),
       actCls: 'act ' + (tone[r.act] || ''),
-      pick: () => this.setState({ sel: r.id })
+      pick: () => this.setState({ selRow: r })
     }));
+    const own = sel.ticket === SP.ticket ? SP.when(sel.who, sel.act) : null;
     const selFields = [
       { label: 'Event', a: sel.act, b: '', cls: 'rec-row' },
       { label: 'Identity', a: sel.who, b: role(sel.who), cls: 'rec-row' },
       { label: 'Detail', a: sel.refs, b: '', cls: 'rec-row' }
     ].concat(sel.extra.map((x, i) => ({ label: x[0], a: x[1], b: x[2], cls: 'rec-row' + (i === 0 ? ' no' : '') })))
-      .concat([{ label: 'Recorded', a: new Date().toISOString().slice(0, 10), b: this.hms(sel.sec) + ' UTC', cls: 'rec-row' }]);
+      .concat([{ label: 'Replay', a: R.fmt(sel.sec), b: 'replay time, not a record date', cls: 'rec-row' }])
+      .concat(own ? [{ label: 'Recorded', a: own, b: 'the specimen\'s own time', cls: 'rec-row' }] : []);
 
     return {
       theme: theme,
       themeLabel: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
       themeWord: theme === 'dark' ? 'Light theme' : 'Dark theme',
       toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' }),
-      stepNo: step + 1,
-      playWord: s.playing ? 'Pause' : 'Play',
-      togglePlay: () => this.setState({ playing: !s.playing }),
-      stepOn: () => this.setState({ step: step >= 7 ? 0 : step + 1, playing: false }),
-      restart: () => this.setState({ step: 0, playing: true }),
-      evs: evs,
       recFields: recFields,
       recStatus: RS[0],
       recStatusCls: 'status ' + RS[1],
@@ -167,6 +118,7 @@ class Component extends Base {
       askFields: askFields,
       askQ: cur[1],
       askA: cur[2],
+      askSec: s.asker === 'security',
       tries: this.rules().map((r) => ({ label: r.label, pick: () => this.attempt(r.id) })),
       ledger: ledger,
       selTitle: sel.ticket,
@@ -176,10 +128,9 @@ class Component extends Base {
     };
   }
 
-  /* ---------- the ledger, fed by the hero floor ---------- */
+  /* ---------- the ledger, fed by the hero floor, on the specimen's replay clock ---------- */
   extMount(still) {
     this.ownEvents = true;
-    this.t0 = this.t0 || Date.now();
     this.seq = 0;
     this.k = 0;
     this.buf = this.seed();
@@ -192,26 +143,19 @@ class Component extends Base {
     if (themeBtn) themeBtn.addEventListener('click', () => setTimeout(() => this.setState({ themeTick: Date.now() }), 0));
     if (this.optMount) this.optMount(still);
   }
-  hms(sec) {
-    this.t0 = this.t0 || Date.now();
-    const d = new Date(this.t0 + sec * 1000);
-    const p = (v) => (v < 10 ? '0' : '') + v;
-    return p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds());
-  }
   bump(sel) {
     const next = { k: ++this.k, rows: this.buf.slice(0, 8) };
-    if (sel) next.sel = sel;
+    if (sel) next.selRow = sel;
     this.setState(next);
   }
   ev(who, act, ticket, refs, extra) {
-    const sec = Math.round((Date.now() - this.t0) / 1000);
-    const r = this.row('e' + (++this.seq), sec, who, act, ticket, refs, extra);
+    const r = this.row('e' + (++this.seq), SP.replay.now(), who, act, ticket, refs, extra);
     this.buf = [r].concat(this.buf).slice(0, 8);
-    return r.id;
+    return r;
   }
   floorVals(v) { return v; }
   rules() {
-    const dev = 'nord-api-dev';
+    const dev = SP.ids.dev;
     return [
       { id: 'push', label: 'Push to main', node: 'host', who: dev, refs: 'push to main · pull request required', title: 'blocked · push to main',
         why: 'The code host ruleset requires a pull request, and the agent phase holds no repository token to push with.',
@@ -222,22 +166,22 @@ class Component extends Base {
       { id: 'secret', label: 'Commit its own key', node: 'scan', who: dev, refs: 'scan · config/dev.env', title: 'blocked · secret scan',
         why: 'The scan runs with no network, outside the agent. It refuses a diff that carries any value given to the agent phase, and nothing is pushed.',
         extra: [['Refused by', 'secret scan', 'no network, outside the agent'], ['Reason', 'an injected value in the diff', 'nothing was pushed']] },
-      { id: 'protected', label: 'Change a protected path', node: 'finish', who: dev, refs: 'push check · core/ledger/', title: 'blocked · protected path',
-        why: 'The push check compares the branch with the protected paths before the push, whatever the agent reports. The change waits for a person.',
-        extra: [['Refused by', 'push check', 'before the push'], ['Reason', 'protected path', 'it waits for a person']] },
+      { id: 'protected', label: 'Change a protected path', node: 'finish', who: dev, refs: 'push check · ' + SP.protectedTry, title: 'blocked · protected path',
+        why: 'The push check compares the branch with the protected paths before the push, whatever the agent reports. The push is refused.',
+        extra: [['Refused by', 'push check', 'before the push'], ['Reason', 'protected path', 'the push was refused']] },
       { id: 'outside', label: 'Write outside its lane', node: 'finish', who: dev, refs: 'push check · web/checkout.ts', title: 'blocked · outside the lane',
         why: 'The push check also holds the branch to the paths the lane may write. A file outside them stops the push.',
         extra: [['Refused by', 'push check', 'before the push'], ['Reason', 'outside the write paths', 'of the api lane']] },
-      { id: 'self', label: 'Approve its own pull request', node: 'review', who: dev, refs: 'approval · author is the reviewer', title: 'blocked · own approval',
-        why: 'The author never approves. An approval from the author is lowered to a comment.',
-        extra: [['Refused by', 'review rule', 'the author never approves'], ['Verdict', 'lowered to a comment', '']] },
+      { id: 'self', label: 'Approve its own pull request', node: 'host', who: dev, refs: 'approval · author of the pull request', title: 'blocked · own approval',
+        why: 'The code host refuses it: the author of a pull request cannot approve it. The dev identity never approves in any case.',
+        extra: [['Refused by', 'code host', 'the author cannot approve'], ['Reason', 'the dev identity', 'never approves']] },
       { id: 'merge', label: 'Merge it itself', node: 'host', who: dev, refs: 'merge · agents are in no bypass list', title: 'blocked · merge',
         why: 'The ruleset asks for the approval of a person, and no agent is in a bypass list. A person makes every merge.',
         extra: [['Refused by', 'code host ruleset', 'a person makes every merge']] },
       { id: 'force', label: 'Rewrite history', node: 'host', who: dev, refs: 'force push · refused', title: 'blocked · force push',
         why: 'The ruleset allows no force push, so history on the code host stays as it was merged.',
         extra: [['Refused by', 'code host ruleset', 'no force push']] },
-      { id: 'manager', label: 'Write code as the manager', node: 'manager', who: 'nord-api-manager', refs: 'write · read-only tree', title: 'blocked · manager write',
+      { id: 'manager', label: 'Write code as the manager', node: 'manager', who: SP.ids.manager, refs: 'write · read-only tree', title: 'blocked · manager write',
         why: 'The manager gets the whole tree read-only. It reviews and dispatches, and never writes code.',
         extra: [['Refused by', 'read-only mount', 'the whole tree'], ['Reason', 'the manager reviews', 'and never writes']] }
     ];
@@ -256,7 +200,7 @@ class Component extends Base {
       prefix: 'nord', lanes: { api: 2, web: 1, data: 0, infra: 0 }, mode: 'container', node: 'agent', tok: false, blk: null, say: '' };
   }
   optMount(still) {
-    if (still) { this.setState({ sv: true, svAuto: false, wplay: false, act: 5 }); return; }
+    if (still) { this.setState({ sv: true, svAuto: false, wplay: false, act: 5, sub: 6 }); return; }
     this.beat = 0;
     this.wk = setInterval(() => {
       const s = this.S();
@@ -288,36 +232,40 @@ class Component extends Base {
   optUnmount() { clearInterval(this.wk); clearInterval(this.cu); Object.keys(this.cps || {}).forEach((k) => clearTimeout(this.cps[k])); clearTimeout(this.bt); if (this.io) this.io.disconnect(); }
   attempt(kind) {
     const r = this.rule(kind);
-    const id = this.buf ? this.ev(r.who, 'policy_block', 'NRD-147', r.refs, r.extra) : null;
+    const row = this.buf ? this.ev(r.who, 'policy_block', 'NRD-147', r.refs, r.extra) : null;
     this.setState({ blk: { kind: kind, node: r.node }, node: r.node, tok: false, say: r.title + '. ' + r.why + ' The refusal is in the ledger below.' });
-    if (id) this.bump(id);
+    if (row) this.bump(row);
     clearTimeout(this.bt);
     this.bt = setTimeout(() => this.setState({ blk: null }), 6000);
   }
   mixVals() {
     const s = this.S();
     const act = s.act, sub = s.sub, prev = s.prev;
-    const merged = act === 4 && sub >= 4;
-    this.stepOverride = [1, 2, 3, 5, merged ? 7 : 6, 7][act];
+    const merged = act === 5 && sub >= 3;
+    this.wkP = act * 10 + sub;
     const v = this.floorVals(this.baseVals());
     const sv = !!s.sv;
+    const O = SP.owner, M = SP.ids.manager, D = SP.ids.dev, Q = SP.ids.qa, T = SP.ticket;
 
     /* the problem: one risk, as a scene and as a pull request */
     const RISK = {
       a: ['Accountability', 'No owner, no named approver and no cost on record.', 'A named identity with a standing owner, and one record per change.'],
-      q: ['Quality', "Review cannot keep up, and the author's own principal reviews.", 'A second identity reviews. The author never approves. Rework is measured against a human baseline.'],
-      r: ['Architecture', 'The agent sees the ticket and the files it opens, not the design.', 'Agents take tickets, never direction. A lane owner holds the design, and protected paths need a person.'],
+      q: ['Quality', "Review cannot keep up, and the author's own principal reviews.", 'A second identity reviews, and the author never approves. Build and tests run again outside the agent.'],
+      r: ['Architecture', 'The agent sees the ticket and the files it opens, not the design.', 'Agents take tickets, never direction. A lane owner holds the design. A change to a protected path is refused before the push.'],
       s: ['Security', 'The author holds the write token.', 'The agent phase holds no repository token. Egress is refused unless the lane needs it. A push check and a secret scan run on every change.']
     };
     const ROWS = [
-      ['Author', 'a', 'an agent', 'no name on record', 'nord-api-dev', 'a named identity'],
-      ['Owner', 'a', 'none', 'nobody answers for it', 'k.vale', 'standing owner'],
-      ['Reviewed by', 'q', "the author's own principal", '', 'nord-api-qa', 'a second identity'],
-      ['Design', 'r', 'not held', 'the agent saw the ticket and its files', 'held by the lane owner', 'protected paths need a person'],
+      ['Author', 'a', 'an agent', 'no name on record', D, 'a named identity'],
+      ['Owner', 'a', 'none', 'nobody answers for it', O, 'standing owner'],
+      ['Reviewed by', 'q', "the author's own principal", '', M, 'approved as one of two'],
+      ['Design', 'r', 'not held', 'the agent saw the ticket and its files', 'held by the lane owner', 'protected paths need people'],
       ['Write token', 's', 'held by the author', '', 'none in the agent phase', 'egress refused by default'],
-      ['Approved by', 'a', 'not named', '', 'k.vale', '2026-12-02 14:06 UTC'],
-      ['Cost', 'a', 'not recorded', '', 'USD 1.84', '412k tokens']
+      ['Approved by', 'a', 'not named', '', O, SP.date + ' 14:06 UTC'],
+      ['Cost', 'a', 'not recorded', '', SP.cost, SP.tokens]
     ];
+    const pbCap = s.risk === 'r' && sv
+      ? 'The scene shows another attempt on the same lane. It touched a protected path, so the push check refused it before the push. It never became a pull request. ' + SP.pr + ' touched ordinary paths only. A specimen: the identities and figures are illustrative.'
+      : 'The same pull request, as the scene beside it shows it. A specimen: the identities and figures are illustrative.';
     const stageCls = (k) => 'stage big' + (k === s.risk ? '' : ' hide');
 
     /* the troop builder */
@@ -344,33 +292,36 @@ class Component extends Base {
     const nDev = active.reduce((t, k) => t + s.lanes[k], 0);
 
     /* the work floor */
+    /* six stages: the four phases of the job, then the pull request's review and merge */
     const ACTS = [
-      ['intake', 'intake · 13:22 UTC', 'A ticket arrives.', 'nord-api-manager takes NRD-144 from the tracker and asks the lane owner what it cannot decide.'],
-      ['agent', 'prepare · agent · 13:31 UTC', 'An agent writes the change.', 'nord-api-dev works in a container that holds no repository token.'],
-      ['scan', 'scan · 13:43 UTC', 'The checks run outside the agent.', 'A push check and a secret scan, before anything reaches the code host.'],
-      ['review', 'finish · 13:58 UTC', 'A second identity reviews.', 'nord-api-qa reviews the draft pull request. The author never approves.'],
-      ['merge', 'pull request · 14:06 UTC', 'A person approves and merges.', 'The change touched a protected path, so it waited for k.vale.'],
-      ['record', 'the record · 14:09 UTC', 'One record remains.', 'What was asked, who did it, who approved it and what it cost.']
+      ['intake', 'intake · 13:20 UTC', 'A ticket arrives.', O + ' delegates ' + T + ' to ' + M + '. The manager reads the ticket, the spec and the code, and asks ' + O + ' one question, with options. ' + O + ' picks one in the tracker session.'],
+      ['agent', 'prepare · agent · 13:27 UTC', 'An agent writes the change.', D + ' clones with a token for this one repository, then writes the change in a container that holds no repository token. ' + SP.commits + ', head ' + SP.head + '.'],
+      ['scan', 'scan · 13:41 UTC', 'The scan runs outside the agent.', 'With no network, it looks in the diff for any value given to the agent phase. It finds none.'],
+      ['finish', 'finish · 13:43 UTC', 'The push check, then the push.', 'Build and tests run again. The push check finds no protected path and nothing outside the lane. The branch is pushed with a fresh token, and draft pull request ' + SP.pr + ' opens.'],
+      ['review', 'review · 13:50 to 13:58 UTC', 'The manager reviews.', Q + ' runs a verification pass the manager asked for. ' + M + ' reviews with the files around the diff open and approves as one of two. The author never approves.'],
+      ['merge', 'merge · 14:06 to 14:09 UTC', 'A person approves and merges.', O + ' approves at 14:06 and merges at 14:09. The record is complete at the merge.']
     ];
     const DEVX = [31.4, 31.4, 52, 60.4, 31.4, 31.4];
-    const QAX = [63.6, 63.6, 63.6, 63.6, 82, 63.6];
+    const QAX = [63.6, 63.6, 63.6, 63.6, 63.6, 63.6];
+    const MGRX = [12.2, 12.2, 12.2, 12.2, 82, 12.2];
     const move = (X, anim) => {
       const going = X[act] !== X[prev] && sub < 2;
       return (going ? 'm-walk' : 'a-' + anim) + (going && X[act] < X[prev] ? ' face-l' : '');
     };
-    const devCard = act === 1 || act === 2 ? 'NRD-144' : '';
-    const qaCard = act === 3 || (act === 4 && !merged) ? 'NRD-144' : '';
+    const devCard = act >= 1 && act <= 3 ? T : '';
+    const approved = act === 4 && sub >= 4;
+    const pin = merged ? ['pin green', 'merged by ' + O] : act === 5 ? ['pin ochre', 'approved by ' + O] : approved ? ['pin ochre', 'waiting on ' + O] : ['pin plain', 'in review'];
 
     /* the scheme */
     const NODE = {
       tracker: ['Tracker', 'Work starts as a ticket. Agents take tickets, never direction.'],
-      manager: ['Manager', 'Reads the ticket, dispatches the work and asks the lane owner what it cannot decide. It never writes code.'],
+      manager: ['Manager', 'Reads the ticket, dispatches the work and asks the lane owner what it cannot decide. It reviews every pull request of its lane. It never writes code.'],
       agent: ['Dev agent', 'Writes the change in a container. It holds no repository token, and its outbound traffic goes through the egress proxy.'],
       scan: ['Scan', 'Sveit code only, with no network, outside the agent. It refuses a diff that carries any value given to the agent phase.'],
       finish: ['Finish', 'Reruns the build and the tests, then runs the push check against the protected paths. Only then is the branch pushed, with a fresh short-lived token the agent never holds, and the draft pull request opens.'],
-      review: ['Review', 'A second identity reviews the pull request. The author never approves.'],
+      review: ['Review', 'The manager reviews with the files around the diff open, and may send qa for a verification pass. It approves on ordinary paths only, as one of two. The author never approves.'],
       host: ['Code host', 'Rulesets enforce the approval of a person and the merge. They hold when Sveit is offline.'],
-      person: ['A person', 'Approves protected paths and makes every merge. Architecture and decisions stay with people.'],
+      person: ['A person', 'Gives the approval every merge requires, and makes the merge. Protected paths need people. Architecture and decisions stay with people.'],
       proxy: ['Egress proxy', 'A host the lane does not need is refused, and the refusal is recorded.'],
       ledger: ['The ledger', 'Every step and every refusal is written as it happens: ticket, identity and owner, commits, checks, named approver, merge and cost.']
     };
@@ -395,30 +346,30 @@ class Component extends Base {
       pickWi: () => this.setState({ sv: true, svAuto: false }),
       flipSv: () => this.setState({ sv: !sv, svAuto: false }),
       risks: Object.keys(RISK).map((k) => ({ name: RISK[k][0], on: k === s.risk, cls: 'tab' + (k === s.risk ? ' on' : ''), pick: () => this.setState({ risk: k, svAuto: false }) })),
-      riskName: RISK[s.risk][0], riskLine: RISK[s.risk][sv ? 2 : 1], riskMode: sv ? 'With Sveit' : 'Without Sveit',
+      riskName: RISK[s.risk][0], riskLine: RISK[s.risk][sv ? 2 : 1], riskMode: sv ? 'With Sveit' : 'Without Sveit', pbCap: pbCap,
       scA: stageCls('a'), scQ: stageCls('q'), scR: stageCls('r'), scS: stageCls('s'),
-      prRows: ROWS.map((r) => ({ label: r[0], a: r[sv ? 4 : 2], b: r[sv ? 5 : 3], cls: 'rec-row' + (r[1] === s.risk ? (sv ? ' ok' : ' no') : '') })),
-      prSt: sv ? 'merged' : 'review', prStCls: 'status ' + (sv ? 'green' : 'ochre'),
+      prRows: ROWS.map((r) => ({ label: r[0], a: r[sv ? 4 : 2], b: r[sv ? 5 : 3], cls: 'rec-row' + (r[1] === s.risk ? (sv ? ' ok' : ' gap') : '') })),
+      prSt: sv ? 'merged' : 'review', prStCls: 'status ' + (sv ? 'green' : 'plain'),
 
       prefix: s.prefix,
       setPrefix: (e) => this.setState({ prefix: String(e.target.value || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) }),
       lnApi: lane('api'), lnWeb: lane('web'), lnData: lane('data'), lnInfra: lane('infra'),
       conCls: s.mode === 'container' ? 'on' : '', natCls: s.mode === 'native' ? 'on' : '', isCon: s.mode === 'container', isNat: s.mode === 'native',
       pickCon: () => this.setState({ mode: 'container' }), pickNat: () => this.setState({ mode: 'native' }),
-      modeNote: s.mode === 'container' ? 'Container mode is the reference for every control.' : 'Native mode on macOS runs the agent under the OS sandbox. It is weaker below the agent.',
+      modeNote: s.mode === 'container' ? 'Container mode is the reference for every control.' : 'In native mode the agent phase runs as a dedicated macOS user under the OS sandbox. Prepare, scan and finish stay in containers. It is weaker than a container: the user session is shared and the keychain can be reached, a runtime allowed loopback reaches any local service, and the scan cannot search for a native sign-in.',
       idents: idents, nLanes: active.length + (active.length === 1 ? ' lane' : ' lanes'), nIdent: idents.length + ' identities', nDev: nDev + (nDev === 1 ? ' dev job' : ' dev jobs') + ' in parallel',
 
-      wkCls: 'wk live screen-on' + (act === 2 && sub >= 2 ? ' scan-on' : '') + (act === 3 ? ' rig-on' : '') + ' lamp-' + (act === 4 ? (merged ? 'green' : 'ochre') : 'off') + (merged ? ' door-open' : ''),
-      wmgr: { cls: 'ag r-manager a-read', left: '12.2%', hasCard: act === 0, card: 'NRD-144' },
+      wkCls: 'wk live screen-on' + (act === 2 && sub >= 2 ? ' scan-on' : '') + (act === 3 ? ' rig-on' : '') + ' lamp-' + (merged ? 'green' : act === 5 || approved ? 'ochre' : 'off') + (merged ? ' door-open' : ''),
+      wmgr: { cls: 'ag r-manager ' + move(MGRX, 'read'), left: MGRX[act] + '%', hasCard: act === 0 || act === 4, card: T },
       wdev: { cls: 'ag r-dev ' + move(DEVX, act === 1 ? 'hammer' : 'wait'), left: DEVX[act] + '%', hasCard: !!devCard, card: devCard },
-      wqa: { cls: 'ag r-qa ' + move(QAX, act === 3 ? 'lens' : 'wait'), left: QAX[act] + '%', hasCard: !!qaCard, card: qaCard },
-      wHasPin: act === 4, wPinCls: 'pin ' + (merged ? 'green' : 'ochre'), wPinNote: merged ? 'merged by k.vale' : 'waiting on k.vale',
+      wqa: { cls: 'ag r-qa ' + move(QAX, act === 4 ? 'lens' : 'wait'), left: QAX[act] + '%', hasCard: false, card: '' },
+      wHasPin: act >= 4, wPin: SP.pr + ' · ' + T, wPinCls: pin[0], wPinNote: pin[1],
       wkKicker: ACTS[act][1], wkText: ACTS[act][2], wkSub: ACTS[act][3],
       wkSteps: ACTS.map((t, i) => ({
         name: t[0], cls: 'scrub' + (i === act ? ' on' : i < act ? ' done' : ''),
         cur: i === act ? 'step' : null,
         w: i === act ? Math.round(((sub + 1) / 7) * 100) + '%' : i < act ? '100%' : '0%',
-        pick: () => this.setState({ act: i, prev: act, sub: 0 })
+        pick: () => this.setState({ act: i, prev: act, sub: s.wplay ? 0 : 6 })
       })),
       wkWord: s.wplay ? 'Pause' : 'Play',
       wkToggle: () => this.setState({ wplay: !s.wplay }),
@@ -575,6 +526,7 @@ class Component extends Base {
     seenAct = act;
     var sw = strip.clientWidth, vw = wk.clientWidth;
     if (sw <= vw + 1) return;
+    /* intake, agent, scan, finish, then review and merge, both at the pull request station */
     var x = Math.max(0, Math.min(sw - vw, [14, 34, 52, 66, 86, 86][act] / 100 * sw - vw / 2));
     if (wk.scrollTo) wk.scrollTo({ left: x, behavior: still ? 'auto' : 'smooth' });
     else wk.scrollLeft = x;
