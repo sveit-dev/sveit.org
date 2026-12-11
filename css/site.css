@@ -396,18 +396,25 @@ button.a-ev.todo span{color:var(--ink-faint)}
 .opt:hover{border-color:var(--ink)}
 .opt.on{background:var(--green-tint);border-color:var(--green)}
 .opt.on i{background:var(--green);border-color:var(--green)}
-.lhead,.lrow{display:grid;grid-template-columns:72px 148px 112px 72px minmax(0,1fr);column-gap:16px;align-items:center;padding:0 16px}
-.lhead{height:36px;border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-muted)}
-.lrow{width:100%;min-height:40px;margin:0;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--rule);border-radius:0;cursor:pointer;font-family:var(--mono);font-size:13px;line-height:20px;color:var(--ink-muted)}
-.page button.lrow{font-family:var(--mono);color:var(--ink-muted)}
-.lrow:last-child{border-bottom:0}
-.lrow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lrow:hover{background:var(--surface)}
-.lrow.on,.lrow.on:hover{background:var(--green-tint)}
-.page button.lrow.on{color:var(--ink)}
-.lrow .act{color:var(--ink)}
-.lrow .act.green{color:var(--green)}
-.lrow .act.oxide{color:var(--oxide)}
+/* the ledger: a table; each row has one button, in its first cell, that opens the event; the row takes the tap too */
+.ltab{width:100%;min-width:640px;border-collapse:collapse;table-layout:fixed;text-align:left;font-family:var(--mono);font-size:13px;line-height:20px}
+.ltab th{height:36px;padding:0 16px 0 0;border-bottom:1px solid var(--rule);font-weight:400;font-size:12px;line-height:16px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-muted);white-space:nowrap;text-align:left}
+.ltab th:nth-child(1){width:104px}
+.ltab th:nth-child(2){width:164px}
+.ltab th:nth-child(3){width:128px}
+.ltab th:nth-child(4){width:88px}
+.ltab th:first-child,.ltab td:first-child{padding-left:16px}
+.ltab th:last-child,.ltab td:last-child{padding-right:16px}
+.ltab td{height:39px;padding:0 16px 0 0;border-bottom:1px solid var(--rule);vertical-align:middle;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ltab td:first-child{overflow:visible}
+.ltab tr:last-child td{border-bottom:0}
+.lrow:hover td{background:var(--surface)}
+.lrow.on td,.lrow.on:hover td{background:var(--green-tint);color:var(--ink)}
+.ltab td.act{color:var(--ink)}
+.ltab td.act.green{color:var(--green)}
+.ltab td.act.oxide{color:var(--oxide)}
+.page button.lbtn{display:flex;align-items:center;width:100%;min-height:39px;margin:0;padding:0;background:none;border:0;border-radius:0;font-family:var(--mono);font-size:13px;line-height:20px;color:inherit;text-align:left;cursor:pointer}
+.js .ltab tr.lrow{cursor:pointer}
 .c-row{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:16px;padding:14px 0;border-top:1px solid var(--rule);align-items:baseline}
 .page a.lnk{color:var(--green);text-decoration:none}
 .page a.lnk:hover{color:var(--green-strong);text-decoration:underline}
@@ -628,7 +635,9 @@ a[href],button:not(:disabled),label,summary,select,.page button:not(:disabled),.
 html:not(.js) .js-only{display:none !important}
 .js .nojs{display:none !important}
 html:not(.js) .tries+.scroll{margin-top:56px}
-html:not(.js) .page button.dcard,html:not(.js) .page button.lrow{cursor:default}
+html:not(.js) .page button.dcard,html:not(.js) .page button.lbtn{cursor:default}
+html:not(.js) .lrow:hover td{background:none}
+html:not(.js) .lrow.on:hover td{background:var(--green-tint)}
 .field-v{font-family:var(--mono);font-size:14px;line-height:20px;letter-spacing:0;text-transform:none;color:var(--ink)}
 .ask-s{display:flex;flex-direction:column;gap:8px;padding:16px 0 20px;border-top:1px solid var(--rule)}
 
@@ -701,4 +710,111 @@ html:not(.js) .page button.dcard,html:not(.js) .page button.lrow{cursor:default}
   .acc-t tbody th{padding:0 0 8px;border-bottom:0;font-size:14px}
   .acc-t td{padding:0 0 10px;border-bottom:0}
   .acc-t td::before{content:attr(data-h);display:block;margin-bottom:2px;font-family:var(--mono);font-size:12px;line-height:16px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-muted)}
+}
+
+/* ---------- the heavy blocks on phones ---------- */
+/* the work floor: the stage the ticket is at, shown on phones beside the pause control */
+.wk-at{display:none}
+/* the ledger row's own detail shows on phones only */
+.lx{display:none}
+/* the builder: the identity table needs its width on wide screens only; the lanes say why the last one stays */
+.tro-ids .tb{min-width:420px}
+.ln-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.page button.blk:disabled{background:var(--surface-sunken);border-color:var(--rule-strong);color:var(--ink-muted);cursor:default}
+.page button.blk:disabled i{background:var(--ink-faint);border-color:var(--ink-faint)}
+@media (max-width:600px){
+  /* the record: the chosen reader's answer comes right after the choices, above the specimen */
+  #record .split{row-gap:24px}
+  #record .rec-ans{order:-1}
+
+  /* the work floor: the pause control and the stage mark sit on top of the floor */
+  #work .panel{display:flex;flex-direction:column}
+  #work .steps{order:-1;flex-wrap:wrap;row-gap:8px;padding:8px 16px 12px;border-bottom:1px solid var(--rule)}
+  #work .wk-at{display:block;flex:1 1 auto;min-width:0;color:var(--ink)}
+  #work .scrubs{flex:1 1 100%}
+
+  /* the controls: one column in reading order, no sideways scroller. The rule, its refusal and its ledger entry
+     come first; a picked part shows its detail right under it; the full ledger comes last */
+  #controls{display:flex;flex-direction:column;gap:12px;overflow-anchor:none}
+  #controls>.scroll,#controls .dg,#controls>.split{display:contents}
+  /* the arrows leave the picture but keep their names for screen readers */
+  #controls{position:relative}
+  #controls .dg>svg{position:absolute !important;left:0 !important;top:0 !important;width:1px !important;height:1px !important;margin:-1px;overflow:hidden !important;clip-path:inset(50%)}
+  #controls .tries{order:1;margin:32px 0 4px !important}
+  #controls button.dcard{position:relative;left:auto !important;top:auto !important;width:auto !important;height:auto !important;min-height:48px;flex-direction:row !important;justify-content:flex-start;align-items:center;gap:12px !important;padding:10px 12px;text-align:left}
+  #controls .dcard>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;flex:1 1 auto;min-width:0}
+  #controls .dcard br{display:none}
+  #controls .dcard i{margin-left:auto}
+  #controls .dcard i:empty{display:none}
+  #controls button.dcard:not([data-n="tracker"])::before{content:"";position:absolute;left:23px;top:-13px;height:12px;border-left:1px solid var(--rule-strong)}
+  #controls button.dcard[data-n="proxy"]{margin-left:24px}
+  #controls button.dcard[data-n="proxy"]::before{left:-1px}
+  #controls .dcard[data-n="tracker"]{order:10}
+  #controls .dcard[data-n="manager"]{order:20}
+  #controls .dcard[data-n="agent"]{order:30}
+  #controls .dcard[data-n="proxy"]{order:40}
+  #controls .dcard[data-n="scan"]{order:50}
+  #controls .dcard[data-n="finish"]{order:60}
+  #controls .dcard[data-n="review"]{order:70}
+  #controls .dcard[data-n="host"]{order:80}
+  #controls .dcard[data-n="person"]{order:90}
+  #controls .dcard[data-n="ledger"]{order:100}
+  #dg-detail{order:2;position:static !important;width:auto !important;height:auto !important;overflow:visible !important}
+  #controls .lsel{order:3}
+  #controls.d-tracker #dg-detail{order:11}
+  #controls.d-manager #dg-detail{order:21}
+  #controls.d-agent #dg-detail{order:31}
+  #controls.d-proxy #dg-detail{order:41}
+  #controls.d-scan #dg-detail{order:51}
+  #controls.d-finish #dg-detail{order:61}
+  #controls.d-review #dg-detail{order:71}
+  #controls.d-host #dg-detail{order:81}
+  #controls.d-person #dg-detail{order:91}
+  #controls.d-ledger #dg-detail{order:101}
+  /* a row picked in the ledger shows its detail inside the row; if that event leaves the list, the entry panel
+     takes over after the ledger, so nothing above the reader moves */
+  #controls.e-low .lsel{order:115}
+  #controls.e-low.e-row .lsel{display:none}
+  #controls.e-low.e-row .lx{display:block}
+  .lx dl{margin-top:8px;background:var(--surface);border:1px solid var(--rule)}
+  .lx .rec-row{padding:8px 12px;font-size:13px}
+  #controls .lwrap{order:110;overflow:visible}
+  #controls>p.caption{order:120}
+  /* without scripts there are no rule buttons: the refusal sits under the part that refused it */
+  html:not(.js) #dg-detail{order:81}
+  html:not(.js) #controls .lsel{order:82}
+
+  /* the ledger stacks each row, and keeps its table semantics (the roles are set in the markup) */
+  .ltab,.ltab tbody,.ltab tr,.ltab td{display:block;width:auto}
+  .ltab{min-width:0}
+  .ltab thead{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+  .ltab tr.lrow{display:grid;grid-template-columns:56px auto minmax(0,1fr);grid-template-areas:"t e k" "t w w" "t d d";column-gap:12px;row-gap:2px;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+  .ltab tr.lrow:last-child{border-bottom:0}
+  .ltab td,.ltab td:first-child,.ltab td:last-child{height:auto;padding:0;border-bottom:0;white-space:normal;overflow:visible;overflow-wrap:anywhere;background:none !important}
+  .ltab td:nth-child(1){grid-area:t;display:flex}
+  .ltab td:nth-child(2){grid-area:w}
+  .ltab td:nth-child(3){grid-area:e}
+  .ltab td:nth-child(4){grid-area:k}
+  .ltab td:nth-child(5){grid-area:d}
+  .page button.lbtn{align-items:flex-start;min-height:44px;height:100%;padding:0 0 0 12px}
+  .lrow:hover{background:var(--surface)}
+  .lrow.on,.lrow.on:hover{background:var(--green-tint)}
+  html:not(.js) .lrow:hover{background:none}
+  html:not(.js) .lrow.on:hover{background:var(--green-tint)}
+
+  /* the builder: each lane's identities stack as a list; the identity table stacks identity and owner */
+  .tro-lane{padding:16px 16px 12px}
+  .tro-row{flex-direction:column;align-items:stretch;gap:0;min-height:0;margin-top:12px;padding:0;overflow:visible;border-top:1px solid var(--rule-strong);border-bottom:0}
+  .tro .ag{flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--rule)}
+  .tro .ag:last-child{border-bottom:0}
+  .tro .fig{width:26px;height:39px}
+  .tro .ag-name{font-size:13px;line-height:20px;color:var(--ink-muted)}
+  .tro-ids{overflow:visible}
+  .tro-ids .tb{min-width:0}
+  .tro-ids .tb,.tro-ids tbody,.tro-ids tr,.tro-ids td{display:block;width:auto}
+  .tro-ids thead{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+  .tro-ids tr{padding:10px 16px;border-bottom:1px solid var(--rule)}
+  .tro-ids tr:last-child{border-bottom:0}
+  .tro-ids td{padding:0;border-bottom:0;white-space:normal;overflow-wrap:anywhere}
+  .tro-ids td.muted::before{content:"owner "}
 }
