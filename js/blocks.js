@@ -54,7 +54,8 @@ class Component extends Base {
   }
   seed() {
     if (!this.seedRows) {
-      /* the controls open on one rule: its refusal is the newest row of the ledger, and the selected one */
+      /* the controls open on one rule: its refusal is seeded at the top of the ledger and selected; the floor's first
+         event of the replay arrives above it at once, so it reads second soon after load, and stays selected */
       const push = this.rule('push');
       this.seedRows = [this.row('p0', -2, push.who, 'policy_block', 'NRD-147', push.refs, push.extra)]
         .concat(SP.seed.slice().reverse().map((r, i) => this.row('s' + i, -r[0], r[1], r[2], r[3], r[4], r[6])));
@@ -140,6 +141,7 @@ class Component extends Base {
       askA: cur[2],
       askSec: s.asker === 'security',
       linkWord: s.linkCopied ? 'Copied' : 'Copy link',
+      linkSay: s.linkCopied ? 'Link copied' : '',
       copyLink: () => this.copy('linkCopied', location.href.split('#')[0] + '#record-' + (ASK[s.asker] ? s.asker : 'client')),
       tryPush: () => this.attempt('push'),
       tries: this.rules().slice(1).map((r) => ({ label: r.label, pick: () => this.attempt(r.id) })),
@@ -262,7 +264,7 @@ class Component extends Base {
 
     /* the problem: one risk, as a scene and as a pull request */
     const RISK = {
-      a: ['Accountability', 'No owner, no named approver and no cost on record.', 'A named identity with a standing owner, and one record per change.'],
+      a: ['Accountability', 'The code host records who approved. Nobody owns the agent, and the cost is not recorded.', 'A named identity with a standing owner, and one record per change.'],
       q: ['Quality', "Review cannot keep up, and the author's own principal reviews.", 'A second identity reviews, and the author never approves. Build and tests run again outside the agent.'],
       r: ['Architecture', 'The agent sees the ticket and the files it opens, not the design.', 'Agents take tickets, never direction. A lane owner holds the design. A change to a protected path is refused before the push.'],
       s: ['Security', 'The author holds the write token.', 'The agent phase holds no repository token. Egress is refused unless the lane needs it. A push check and a secret scan run on every change.']
@@ -273,7 +275,7 @@ class Component extends Base {
       ['Reviewed by', 'q', "the author's own principal", '', M, 'approved as one of two'],
       ['Design', 'r', 'not held', 'the agent saw the ticket and its files', 'held by the lane owner', 'protected paths need people'],
       ['Write token', 's', 'held by the author', '', 'none in the agent phase', 'egress refused by default'],
-      ['Approved by', 'a', 'not named', '', O, SP.date + ' 14:06 UTC'],
+      ['Approved by', 'a', 'a person', "through the code host's rules", O, SP.date + ' 14:06 UTC', 'host'],
       ['Cost', 'a', 'not recorded', '', SP.cost, SP.tokens]
     ];
     const pbCap = s.risk === 'r' && sv
@@ -361,7 +363,7 @@ class Component extends Base {
       risks: Object.keys(RISK).map((k) => ({ name: RISK[k][0], on: k === s.risk, cls: 'tab' + (k === s.risk ? ' on' : ''), pick: () => this.setState({ risk: k, svAuto: false }) })),
       riskName: RISK[s.risk][0], riskLine: RISK[s.risk][sv ? 2 : 1], riskMode: sv ? 'With Sveit' : 'Without Sveit', pbCap: pbCap,
       scA: stageCls('a'), scQ: stageCls('q'), scR: stageCls('r'), scS: stageCls('s'),
-      prRows: ROWS.map((r) => ({ label: r[0], a: r[sv ? 4 : 2], b: r[sv ? 5 : 3], cls: 'rec-row' + (r[1] === s.risk ? (sv ? ' ok' : ' gap') : '') })),
+      prRows: ROWS.map((r) => ({ label: r[0], a: r[sv ? 4 : 2], b: r[sv ? 5 : 3], cls: 'rec-row' + (r[1] === s.risk ? (sv ? ' ok' : r[6] === 'host' ? '' : ' gap') : '') })),
       prSt: sv ? 'merged' : 'review', prStCls: 'status ' + (sv ? 'green' : 'plain'),
 
       prefix: s.prefix,
