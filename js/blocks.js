@@ -264,7 +264,7 @@ class Component extends Base {
 
     /* the problem: one risk, as a scene and as a pull request */
     const RISK = {
-      a: ['Accountability', 'The code host records who approved. Nobody owns the agent, and the cost is not recorded.', 'A named identity with a standing owner, and one record per change.'],
+      a: ['Accountability', 'The code host records who approved. The agent has no standing owner, and the cost is not recorded.', 'A named identity with a standing owner, and one record per change.'],
       q: ['Quality', "Review cannot keep up, and the author's own principal reviews.", 'A second identity reviews, and the author never approves. Build and tests run again outside the agent.'],
       r: ['Architecture', 'The agent sees the ticket and the files it opens, not the design.', 'Agents take tickets, never direction. A lane owner holds the design. A change to a protected path is refused before the push.'],
       s: ['Security', 'The author holds the write token.', 'The agent phase holds no repository token. Egress is refused unless the lane needs it. A push check and a secret scan run on every change.']
