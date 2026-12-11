@@ -276,7 +276,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offs
 
 
 /* ==================================================================
-   The blocks under the hero: problem, troop, work, controls, record, measured, contact, footer.
+   The blocks under the hero, in page order: record, measured, work, why now, problem, limits, controls, the shape,
+   troop, contact, footer.
    Everything here is scoped to .page or to classes the hero does not use.
    ================================================================== */
 :root{--mono:var(--font-mono);--sans:var(--font-sans)}
@@ -635,3 +636,43 @@ html:not(.js) .page button.dcard,html:not(.js) .page button.lrow{cursor:default}
 .nf{display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding-top:96px;padding-bottom:96px}
 .nf-act{display:flex;flex-wrap:wrap;gap:12px}
 @media (max-width:600px){.nf{padding-top:56px;padding-bottom:56px}}
+
+/* ---------- the order and the buyer ---------- */
+/* section headings wrap in balanced lines; the label stacks above the heading below 1100 px */
+.page h2{text-wrap:balance}
+@media (max-width:1099px){.rail{grid-template-columns:minmax(0,1fr)}}
+/* the problem: four questions to test, ruled */
+.qs{border-bottom:1px solid var(--rule)}
+/* the work floor: the station names can be picked, and say so; the one under the pointer or the focus darkens */
+.js #work .wk .sl{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.js #work .strip:has(> .hit:nth-of-type(1):is(:hover,:focus-visible)) > .sl:nth-of-type(1),
+.js #work .strip:has(> .hit:nth-of-type(2):is(:hover,:focus-visible)) > .sl:nth-of-type(2),
+.js #work .strip:has(> .hit:nth-of-type(3):is(:hover,:focus-visible)) > .sl:nth-of-type(3),
+.js #work .strip:has(> .hit:nth-of-type(4):is(:hover,:focus-visible)) > .sl:nth-of-type(4),
+.js #work .strip:has(> .hit:nth-of-type(5):is(:hover,:focus-visible)) > .sl:nth-of-type(5){color:var(--ink);text-decoration-thickness:2px}
+/* the controls: eight more rules and the token's path, folded under one rule */
+.more summary{display:inline-flex;align-items:center;height:40px;padding:0 16px;border:1px solid var(--rule-strong);border-radius:0;font-family:var(--mono);font-size:13px;line-height:20px;color:var(--ink);list-style:none;cursor:pointer}
+.more summary::-webkit-details-marker{display:none}
+.more summary:hover{border-color:var(--ink)}
+.more[open] summary{background:var(--green-tint);border-color:var(--green)}
+.more summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (max-width:600px){
+  .more summary{height:44px}
+  /* captions that explain read at 14/20 on phones */
+  .page .caption{font-size:14px;line-height:20px}
+  /* why now and the shape: one compact ruled list, smaller figures */
+  .sec.cmp{padding-top:40px;padding-bottom:40px}
+  .cmp .rail+.rail{margin-top:32px !important}
+  .cmp .rail>span:empty{display:none}
+  .cmp .g3{row-gap:0 !important;border-bottom:1px solid var(--rule)}
+  .cmp .c-col{gap:4px;padding:12px 0 14px;border-top:1px solid var(--rule)}
+  .cmp .c-col:first-child{border-top-color:var(--ink)}
+  .cmp .c-col .h1{font-size:22px;line-height:28px}
+  .cmp .c-col .small{font-size:14px;line-height:20px}
+}
+/* print: a reader's question, its answer and the specimen label stay together */
+@media print{
+  .hd-controls,#floor,.tick,.rec-ans .btn{display:none !important}
+  #record .panel,.rec-ans,.ask-s{break-inside:avoid}
+  .rec-ans{break-before:avoid}
+}

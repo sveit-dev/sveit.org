@@ -68,7 +68,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/FragmentMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/FamiljenGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=20261211-d1">
+<link rel="stylesheet" href="css/site.css?v=20261211-e1">
 <script>document.documentElement.className+=' js';(function(){try{var t=localStorage.getItem('sveit-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 </head>
 <body>
@@ -218,12 +218,224 @@
 
 <div class="page" id="blocks">
 
+<section class="sec wrap" id="record">
+  <div class="rail">
+    <p class="label" style="padding-top: 12px">The record</p>
+    <div style="display: flex; flex-direction: column; gap: 24px">
+      <h2 class="h1">Four people ask. One record answers.</h2>
+      <p class="lead muted">For a team that delivers agent-written code under contract, whose client asks who approved a change. The record says what was asked, who did it, who approved it and what it cost, and it reads the same to everyone who asks.</p>
+      <p class="body">Sveit is self-hosted, works with GitHub, Linear and any vendor's agent, and today runs on the studio's own hosts.</p>
+      <p class="caption">The record here is a specimen. The identities and figures are illustrative.</p>
+    </div>
+  </div>
+  <div class="split" style="grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 32px; margin-top: 64px">
+    <div role="group" aria-label="Who asks" style="display: flex; flex-direction: column; gap: 8px">
+      <p class="label" style="margin-bottom: 8px">Who asks</p>
+      <div class="js-only" style="display: flex; flex-direction: column; gap: 8px">
+        <template data-for="askers" data-as="a">
+          <button class="" type="button" data-b="class:a.cls; aria-pressed:a.on; click:a.pick"><i></i><span class="body strong" data-b="text:a.who"></span><span class="small muted" data-b="text:a.q"></span></button>
+        </template>
+        <button data-static class="opt on" type="button" aria-pressed="true" data-b="class:a.cls; aria-pressed:a.on; click:a.pick"><i></i><span class="body strong" data-b="text:a.who">The client, by contract</span><span class="small muted" data-b="text:a.q">Did a person approve and merge this change?</span></button>
+        <button data-static class="opt" type="button" aria-pressed="false" data-b="class:a.cls; aria-pressed:a.on; click:a.pick"><i></i><span class="body strong" data-b="text:a.who">The engineering lead, after an incident</span><span class="small muted" data-b="text:a.q">Which change, whose agent, what did it cost?</span></button>
+        <button data-static class="opt" type="button" aria-pressed="false" data-b="class:a.cls; aria-pressed:a.on; click:a.pick"><i></i><span class="body strong" data-b="text:a.who">The security reviewer</span><span class="small muted" data-b="text:a.q">Who held the token and what could it reach?</span></button>
+        <button data-static class="opt" type="button" aria-pressed="false" data-b="class:a.cls; aria-pressed:a.on; click:a.pick"><i></i><span class="body strong" data-b="text:a.who">The auditor or supervisor</span><span class="small muted" data-b="text:a.q">Who requested it, who approved it, what was tested?</span></button>
+      </div>
+      <div class="ask-s nojs" id="record-client"><p class="body strong">The client, by contract</p><p class="small muted">Did a person approve and merge this change?</p><p class="body">Yes. nord-api-manager, an agent, reviewed it and approved as one of two at 13:58 UTC. k.vale, a person, approved at 14:06 UTC and merged at 14:09 UTC. The code host requires the approval of a person on every merge, and only people can merge.</p></div>
+      <div class="ask-s nojs" id="record-lead"><p class="body strong">The engineering lead, after an incident</p><p class="small muted">Which change, whose agent, what did it cost?</p><p class="body">NRD-144, written by nord-api-dev, whose standing owner is k.vale. It cost USD 1.84.</p></div>
+      <div class="ask-s nojs" id="record-security"><p class="body strong">The security reviewer</p><p class="small muted">Who held the token and what could it reach?</p><p class="body">The record names the identity, nord-api-dev, and the checks: the scan and the push check ran outside the agent and passed. Token scope is policy, the same for every job. The agent phase holds no repository token. Prepare and finish each get a token for this one repository that lives at most an hour. This change ran in container mode, where the agent phase can connect only through the egress proxy, to listed hosts on port 443: the model vendor and the role's allowlist. The record does not list tokens or connections. The egress proxy logs every connection with its host and size.</p><a class="lnk small" href="#limits" style="align-self: flex-start">The limits: what an agent holds, and for how long</a></div>
+      <div class="ask-s nojs" id="record-auditor"><p class="body strong">The auditor or supervisor</p><p class="small muted">Who requested it, who approved it, what was tested?</p><p class="body">The record names ticket NRD-144, where the request was made. A requester field arrives in the pilot release. Approved by nord-api-manager, an agent, as one of two, and by k.vale, a person. Tested: the secret scan, the push check and 14 required checks.</p></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 24px">
+      <div class="panel">
+        <div class="panel-h">
+          <span style="display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap"><span class="h3">NRD-144</span><span class="small muted">Retry webhook delivery with backoff</span></span>
+          <span class="status green"><i></i>merged</span>
+        </div>
+        <dl>
+          <template data-for="askFields" data-as="f">
+            <div class="" data-b="class:f.cls"><dt class="label" data-b="text:f.label"></dt><dd><span data-b="text:f.a"></span><span class="" data-b="class:f.bc; text:f.b"></span><span class="" data-b="class:f.bc; text:f.c"></span></dd></div>
+          </template>
+          <div data-static class="rec-row" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Ticket</dt><dd><span data-b="text:f.a">NRD-144</span><span class="faint" data-b="class:f.bc; text:f.b">Linear</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
+          <div data-static class="rec-row dim" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Requester</dt><dd><span data-b="text:f.a">in the pilot release</span><span class="faint" data-b="class:f.bc; text:f.b">today the record names the ticket, NRD-144</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
+          <div data-static class="rec-row" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Identity</dt><dd><span data-b="text:f.a">nord-api-dev</span><span class="faint" data-b="class:f.bc; text:f.b">owner k.vale</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
+          <div data-static class="rec-row" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Commits</dt><dd><span data-b="text:f.a">3 commits</span><span class="faint" data-b="class:f.bc; text:f.b">7f3c2a1</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
+          <div data-static class="rec-row" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Checks</dt><dd><span data-b="text:f.a">secret scan passed</span><span class="" data-b="class:f.bc; text:f.b">push check passed</span><span class="" data-b="class:f.bc; text:f.c">14 required checks passed</span></dd></div>
+          <div data-static class="rec-row ok" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Approved by</dt><dd><span data-b="text:f.a">nord-api-manager</span><span class="faint" data-b="class:f.bc; text:f.b">2026-12-02 13:58 UTC</span><span class="faint" data-b="class:f.bc; text:f.c">an agent, one of two</span></dd></div>
+          <div data-static class="rec-row ok" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Approved by</dt><dd><span data-b="text:f.a">k.vale</span><span class="faint" data-b="class:f.bc; text:f.b">2026-12-02 14:06 UTC</span><span class="faint" data-b="class:f.bc; text:f.c">a person, the approval the code host requires</span></dd></div>
+          <div data-static class="rec-row ok" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Merged by</dt><dd><span data-b="text:f.a">k.vale</span><span class="faint" data-b="class:f.bc; text:f.b">2026-12-02 14:09 UTC</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
+          <div data-static class="rec-row" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Cost</dt><dd><span data-b="text:f.a">USD 1.84</span><span class="faint" data-b="class:f.bc; text:f.b">412k tokens</span><span class="faint" data-b="class:f.bc; text:f.c">11m 40s</span></dd></div>
+        </dl>
+      </div>
+      <p class="caption">Both approvals stood on the merged commit: the code host dismisses an approval when a later push arrives. Recording each approval with its commit arrives in the pilot release. A specimen: the identities and figures are illustrative.</p>
+      <div class="js-only rec-ans" style="display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 1px solid var(--ink)">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between"><p class="label">The record answers</p><button class="btn btn-ghost btn-md" type="button" style="min-width: 112px" aria-label="Copy a link to this answer" data-b="click:copyLink; text:linkWord">Copy link</button></div>
+        <p class="h2" data-b="text:askQ">Did a person approve and merge this change?</p>
+        <p class="body muted" data-b="text:askA">Yes. nord-api-manager, an agent, reviewed it and approved as one of two at 13:58 UTC. k.vale, a person, approved at 14:06 UTC and merged at 14:09 UTC. The code host requires the approval of a person on every merge, and only people can merge.</p>
+        <a data-if="askSec" class="lnk small" href="#limits" style="align-self: flex-start" hidden>The limits: what an agent holds, and for how long</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" id="measured">
+  <div class="rail">
+    <p class="label" style="padding-top: 12px">Measured</p>
+    <h2 class="h1">Proven on paid client delivery.</h2>
+  </div>
+  <div class="rail" style="margin-top: 64px">
+    <span></span>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div class="g2" style="column-gap: 32px; row-gap: 32px">
+        <div class="c-col"><p class="h1">3,000+</p><p class="small muted">pull requests merged on one client project in two months, written and reviewed by agents and merged by people.</p></div>
+        <div class="c-col"><p class="h1">Below</p><p class="small muted">the human baseline: rework per pull request and defects found after merge, against a comparable earlier project measured before agents.</p></div>
+      </div>
+      <p class="caption">As of 30 November 2026. The client has approved the figures.</p>
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--ink)">
+        <span class="status"><i></i>Closed alpha</span>
+        <p class="small">Sveit is in a closed, internal alpha. It runs on the studio's own paid client projects. No outside team runs it yet.</p>
+        <p class="small">The method has run on paid client work since June 2026. The product has run on it since November 2026.</p>
+        <p class="small muted">What runs today: named identities with standing owners, an author kept apart from its approver and a person's merge, the controls below the model in container mode, a record with cost, and the path from a ticket to a reviewed pull request.</p>
+        <a class="btn btn-ghost btn-md" href="#contact" style="align-self: flex-start; margin-top: 16px">Request a pilot conversation</a>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule)">
+        <p class="label">The method's scale, October 2026</p>
+        <div class="g3" style="column-gap: 32px; row-gap: 24px">
+          <div style="display: flex; flex-direction: column; gap: 8px"><p class="h2">4+</p><p class="small muted">client projects the method has run on since June 2026.</p></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><p class="h2">4 to 6</p><p class="small muted">lanes, each with a standing owner who holds its design.</p></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><p class="h2">10 to 18</p><p class="small muted">agent identities, each its own app on the code host and its own user in the tracker.</p></div>
+        </div>
+        <p class="caption">Counts as of October 2026, on the studio's own client work. They describe the method before the product, when a lane did not always carry all three roles. They are not part of the client-approved result.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" id="work">
+  <div class="rail">
+    <p class="label" style="padding-top: 12px">The work</p>
+    <div style="display: flex; flex-direction: column; gap: 24px">
+      <h2 class="h1">From a ticket to a reviewed pull request.</h2>
+      <p class="lead muted">A small team of agents, each a named identity: a manager, a dev and a qa. People hold the design and make every merge. Follow one change, or pick a station.</p>
+    </div>
+  </div>
+  <div class="panel" style="margin-top: 64px">
+    <div class="wk live screen-on lamp-green door-open" data-b="class:wkCls">
+      <div class="strip">
+        <div class="floor-line"></div>
+    <div class="st" style="left: 14%" aria-hidden="true">
+      <svg width="64" height="74" viewBox="0 0 64 74"><path class="ln" d="M32 74V36M20 74H44M6 30L58 22L60 32L8 40Z"></path><rect class="pg" x="24" y="23" width="15" height="9"></rect></svg>
+    </div>
+    <div class="st" style="left: 34%" aria-hidden="true">
+      <svg width="170" height="84" viewBox="0 0 170 84"><path class="ln" d="M2 46H168M2 46V40H168V46M14 46V84M156 46V84M14 70H156M85 36V40M72 40H98"></path><rect class="mon" x="58" y="4" width="54" height="32"></rect><rect class="scr scr1" x="64" y="10" width="34" height="2.5"></rect><rect class="scr scr2" x="64" y="16" width="26" height="2.5"></rect><rect class="scr scr3" x="64" y="22" width="38" height="2.5"></rect><rect class="scr scr4" x="64" y="28" width="18" height="2.5"></rect><path class="ln" d="M128 40V30H148V40"></path></svg>
+    </div>
+    <div class="st" style="left: 52%" aria-hidden="true">
+      <svg width="70" height="120" viewBox="0 0 70 120"><path class="ln" d="M6 120V6H64V120M2 6H68"></path><rect class="sensor" x="30" y="0" width="10" height="4"></rect><rect class="beam" x="9" y="10" width="52" height="1.5"></rect></svg>
+    </div>
+    <div class="st" style="left: 66%" aria-hidden="true">
+      <svg width="96" height="92" viewBox="0 0 96 92"><path class="ln" d="M40 12V4H56V12"></path><rect class="cab" x="8" y="12" width="80" height="80"></rect><path class="ln" d="M8 32H88M20 46H76M20 54H76M20 62H76M20 70H60"></path><rect class="led led1" x="18" y="19" width="6" height="6"></rect><rect class="led led2" x="30" y="19" width="6" height="6"></rect><rect class="led led3" x="42" y="19" width="6" height="6"></rect><rect class="gauge" x="60" y="20" width="20" height="4"></rect></svg>
+    </div>
+    <div class="st" style="left: 86%" aria-hidden="true">
+      <svg width="76" height="134" viewBox="0 0 76 134"><rect class="lamp" x="31" y="0" width="14" height="7"></rect><path class="ln" d="M4 134V14H72V134"></path><rect class="door" x="8" y="18" width="60" height="116"></rect><rect class="knob" x="58" y="76" width="4" height="4"></rect></svg>
+    </div>
+            <div data-if="wHasPin" class="pins"><span class="pin green" data-b="class:wPinCls; text:wPin">#409 · NRD-144</span><span class="pin-note" data-b="text:wPinNote">merged by k.vale</span></div>
+    <span class="sl label" style="left: 14%">intake</span>
+    <span class="sl label" style="left: 34%">prepare · agent</span>
+    <span class="sl label" style="left: 52%">scan</span>
+    <span class="sl label" style="left: 66%">finish</span>
+    <span class="sl sl-gate label" style="left: 86%">pull request</span>
+        <button class="hit js-only" type="button" style="left: 14%" aria-label="Go to intake" data-b="click:wkSteps.0.pick"></button>
+        <button class="hit js-only" type="button" style="left: 34%" aria-label="Go to prepare and agent" data-b="click:wkSteps.1.pick"></button>
+        <button class="hit js-only" type="button" style="left: 52%" aria-label="Go to scan" data-b="click:wkSteps.2.pick"></button>
+        <button class="hit js-only" type="button" style="left: 66%" aria-label="Go to finish" data-b="click:wkSteps.3.pick"></button>
+        <button class="hit js-only" type="button" style="left: 86%" aria-label="Go to pull request" data-b="click:wkSteps.4.pick"></button>
+      <div class="ag r-manager a-read" style="left: 12.2%" data-b="class:wmgr.cls; style-left:wmgr.left">
+        <span data-if="wmgr.hasCard" class="ag-card" hidden data-b="text:wmgr.card">NRD-144</span>
+        <span class="ag-name">nord-api-manager</span><svg class="fig" width="44" height="66" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="37" width="4" height="10" rx="1"></rect><rect class="leg legB" x="17" y="37" width="4" height="10" rx="1"></rect><rect class="body" x="8.5" y="18" width="15" height="20" rx="2"></rect><rect class="trim" x="15.25" y="18" width="1.5" height="20"></rect><rect class="head" x="10" y="5" width="12" height="12" rx="2"></rect><rect class="cap" x="9" y="3" width="14" height="3.5" rx="1"></rect><rect class="eye" x="16.5" y="9.5" width="2" height="2.5"></rect><rect class="eye" x="20" y="9.5" width="2" height="2.5"></rect><g class="tool"><rect class="paper" x="21" y="21" width="8" height="10" rx="0.5"></rect><rect class="pline" x="22.5" y="23.5" width="5" height="1"></rect><rect class="pline" x="22.5" y="26" width="4" height="1"></rect><rect class="pline" x="22.5" y="28.5" width="5" height="1"></rect></g></svg>
+      </div>
+      <div class="ag r-dev a-wait" style="left: 31.4%" data-b="class:wdev.cls; style-left:wdev.left">
+        <span data-if="wdev.hasCard" class="ag-card" hidden data-b="text:wdev.card"></span>
+        <span class="ag-name">nord-api-dev</span><svg class="fig" width="44" height="66" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="36" width="4" height="11" rx="1"></rect><rect class="leg legB" x="17" y="36" width="4" height="11" rx="1"></rect><rect class="body" x="9" y="20" width="14" height="17" rx="2"></rect><rect class="apron" x="11" y="25" width="10" height="12" rx="1"></rect><rect class="head" x="10" y="7" width="12" height="12" rx="2"></rect><rect class="band" x="10" y="7" width="12" height="3" rx="1"></rect><rect class="eye" x="16.5" y="12" width="2" height="2.5"></rect><rect class="eye" x="20" y="12" width="2" height="2.5"></rect><g class="tool"><rect class="handle" x="24" y="14" width="2" height="15" rx="0.5"></rect><rect class="hhead" x="21.5" y="11.5" width="7" height="4" rx="0.5"></rect></g></svg>
+      </div>
+      <div class="ag r-qa a-wait" style="left: 63.6%" data-b="class:wqa.cls; style-left:wqa.left">
+        <span data-if="wqa.hasCard" class="ag-card" hidden data-b="text:wqa.card"></span>
+        <span class="ag-name">nord-api-qa</span><svg class="fig" width="44" height="66" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="36" width="4" height="11" rx="1"></rect><rect class="leg legB" x="17" y="36" width="4" height="11" rx="1"></rect><rect class="body" x="9" y="20" width="14" height="17" rx="2"></rect><rect class="trim" x="9" y="30" width="14" height="1.5"></rect><rect class="head" x="10" y="7" width="12" height="12" rx="2"></rect><rect class="visor" x="15" y="10.5" width="8" height="4" rx="1"></rect><g class="tool"><rect class="handle" x="22.5" y="25" width="2" height="9" rx="0.5" transform="rotate(-30 23.5 29.5)"></rect><circle class="glass" cx="27.5" cy="21" r="4"></circle></g></svg>
+      </div>
+      </div>
+    </div>
+    <div class="steps js-only">
+      <button class="btn btn-ghost btn-md" type="button" style="flex: none; min-width: 76px" data-b="click:wkToggle; text:wkWord">Play</button>
+      <div class="scrubs" role="group" aria-label="Stages of the change">
+      <template data-for="wkSteps" data-as="a">
+        <button class="" type="button" data-b="class:a.cls; aria-current:a.cur; click:a.pick"><i><b data-b="style-width:a.w"></b></i><span data-b="text:a.name"></span></button>
+      </template>
+      <button data-static class="scrub done" type="button" data-b="class:a.cls; aria-current:a.cur; click:a.pick"><i><b style="width: 100%" data-b="style-width:a.w"></b></i><span data-b="text:a.name">intake</span></button>
+      <button data-static class="scrub done" type="button" data-b="class:a.cls; aria-current:a.cur; click:a.pick"><i><b style="width: 100%" data-b="style-width:a.w"></b></i><span data-b="text:a.name">agent</span></button>
+      <button data-static class="scrub done" type="button" data-b="class:a.cls; aria-current:a.cur; click:a.pick"><i><b style="width: 100%" data-b="style-width:a.w"></b></i><span data-b="text:a.name">scan</span></button>
+      <button data-static class="scrub done" type="button" data-b="class:a.cls; aria-current:a.cur; click:a.pick"><i><b style="width: 100%" data-b="style-width:a.w"></b></i><span data-b="text:a.name">finish</span></button>
+      <button data-static class="scrub done" type="button" data-b="class:a.cls; aria-current:a.cur; click:a.pick"><i><b style="width: 100%" data-b="style-width:a.w"></b></i><span data-b="text:a.name">review</span></button>
+      <button data-static class="scrub on" type="button" aria-current="step" data-b="class:a.cls; aria-current:a.cur; click:a.pick"><i><b style="width: 100%" data-b="style-width:a.w"></b></i><span data-b="text:a.name">merge</span></button>
+      </div>
+    </div>
+    <div class="split" style="grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: 48px; padding: 32px 24px 24px">
+      <div style="display: flex; flex-direction: column; gap: 12px; min-height: 150px">
+        <p class="label" data-b="text:wkKicker">merge · 14:06 to 14:09 UTC</p>
+        <p class="h1" data-b="text:wkText">A person approves and merges.</p>
+        <p class="body muted" data-b="text:wkSub">k.vale approves at 14:06 and merges at 14:09. The record is complete at the merge.</p>
+      </div>
+      <div style="border: 1px solid var(--rule); background: var(--ground)">
+        <div class="panel-h"><span class="h3">NRD-144</span><span class="status green" data-b="class:recStatusCls"><i></i><span data-b="text:recStatus">merged</span></span></div>
+        <dl>
+          <template data-for="recFields" data-as="f">
+            <div class="" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label"></dt><dd><span data-b="text:f.a"></span><span class="" data-b="class:f.bc; text:f.b"></span><span class="" data-b="class:f.bc; text:f.c"></span></dd></div>
+          </template>
+          <div data-static class="rec-row" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Ticket</dt><dd><span data-b="text:f.a">NRD-144</span><span class="faint" data-b="class:f.bc; text:f.b">Linear</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
+          <div data-static class="rec-row" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Identity</dt><dd><span data-b="text:f.a">nord-api-dev</span><span class="faint" data-b="class:f.bc; text:f.b">owner k.vale</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
+          <div data-static class="rec-row" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Commits</dt><dd><span data-b="text:f.a">3 commits</span><span class="faint" data-b="class:f.bc; text:f.b">7f3c2a1</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
+          <div data-static class="rec-row" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Checks</dt><dd><span data-b="text:f.a">secret scan passed</span><span class="" data-b="class:f.bc; text:f.b">push check passed</span><span class="" data-b="class:f.bc; text:f.c">14 required checks passed</span></dd></div>
+          <div data-static class="rec-row ok" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Approved by</dt><dd><span data-b="text:f.a">nord-api-manager</span><span class="faint" data-b="class:f.bc; text:f.b">2026-12-02 13:58 UTC</span><span class="faint" data-b="class:f.bc; text:f.c">an agent, one of two</span></dd></div>
+          <div data-static class="rec-row ok" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Approved by</dt><dd><span data-b="text:f.a">k.vale</span><span class="faint" data-b="class:f.bc; text:f.b">2026-12-02 14:06 UTC</span><span class="faint" data-b="class:f.bc; text:f.c">a person, the approval the code host requires</span></dd></div>
+          <div data-static class="rec-row ok" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Merged by</dt><dd><span data-b="text:f.a">k.vale</span><span class="faint" data-b="class:f.bc; text:f.b">2026-12-02 14:09 UTC</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
+          <div data-static class="rec-row" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Cost</dt><dd><span data-b="text:f.a">USD 1.84</span><span class="faint" data-b="class:f.bc; text:f.b">412k tokens</span><span class="faint" data-b="class:f.bc; text:f.c">11m 40s</span></dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <p class="caption" style="margin-top: 12px">The record fills in as each station finishes. A specimen: the identities and figures are illustrative.</p>
+</section>
+
+<section class="sec wrap cmp" id="now">
+  <div class="rail">
+    <p class="label" style="padding-top: 12px">Why now</p>
+    <h2 class="h1">The agents arrived before the controls.</h2>
+  </div>
+  <div class="rail" style="margin-top: 64px">
+    <span></span>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div class="g3" style="column-gap: 32px; row-gap: 32px">
+        <div class="c-col"><p class="h1">Over 40%</p><p class="small muted">of pull requests on GitHub started with an agent's first draft by September 2026, up from 17% in March.</p><a class="lnk data" href="https://blog.github.com/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/" style="align-self: flex-start">GitHub Octoverse, 28 October 2026 →</a></div>
+        <div class="c-col"><p class="h1">+56.1%</p><p class="small muted">in the average time from review submission to merge at firms that adopted AI agents, in a study of 655 firms, while merged pull requests per worker-month rose 26.0%.</p><a class="lnk data" href="https://fion.ac/jellyfish.pdf" style="align-self: flex-start">Chen and Stratton, Harvard, version of 19 November 2026 →</a></div>
+        <div class="c-col"><p class="h1">3.2%</p><p class="small muted">secret-leak rate in commits assisted by one coding agent, against a 1.5% baseline across all public GitHub commits.</p><a class="lnk data" href="https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/" style="align-self: flex-start">GitGuardian, 17 March 2026, on 2025 data →</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="sec wrap" id="problem">
   <div class="rail">
     <p class="label" style="padding-top: 12px">The problem</p>
-    <h2 class="h1" style="max-width: 760px">A senior team gave every change four things. With agents writing the code, all four go missing.</h2>
+    <div style="display: flex; flex-direction: column; gap: 24px">
+      <h2 class="h1" style="max-width: 760px">Your code host already enforces approvals. With agents writing the code, four questions remain.</h2>
+      <p class="lead muted">Approval rules, rulesets and the merge stay on your code host. Sveit uses them as the point of enforcement, so they hold when Sveit is offline. Ask these four questions of your own process. Each comes with what Sveit adds across the ticket, the run, the review and the record.</p>
+    </div>
+  </div>
+  <div class="qs" style="margin-top: 48px">
+    <div class="a-risk"><p class="label">Accountability</p><p class="body">Does every agent have a named owner on the code host and in the tracker, and does each change show what it cost?</p><p class="small muted">A standing owner for every identity, the same on the code host and the tracker. One record per change, with its cost.</p></div>
+    <div class="a-risk"><p class="label">Quality</p><p class="body">Does an identity other than the author review every change?</p><p class="small muted">A second identity reviews, and the author never approves. Build and tests run again outside the agent.</p></div>
+    <div class="a-risk"><p class="label">Architecture</p><p class="body">Does a person hold the design, and is an agent's change to a protected path stopped before the push?</p><p class="small muted">Agents take tickets, never direction. A lane owner holds the design. The push check refuses a protected path before the push.</p></div>
+    <div class="a-risk"><p class="label">Security</p><p class="body">Could the agent push to the repository, or reach any host, while it wrote the code?</p><p class="small muted">Controls below the model, in the run: no repository token in the agent phase, egress by allowlist, a scan and a push check outside the agent.</p></div>
   </div>
   <div style="margin-top: 64px; display: flex; flex-direction: column; gap: 16px">
+    <p class="label">One scenario: the same pull request, without Sveit and with it</p>
     <div style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between">
       <div class="tabs js-only" role="group" aria-label="Risk">
         <template data-for="risks" data-as="k"><button class="" type="button" data-b="class:k.cls; aria-pressed:k.on; click:k.pick; text:k.name"></button></template>
@@ -266,25 +478,127 @@
             <div data-static class="rec-row gap" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Cost</dt><dd><span data-b="text:f.a">not recorded</span><span class="faint" data-b="text:f.b"></span></dd></div>
           </dl>
         </div>
-        <figcaption class="caption" data-b="text:pbCap">The same pull request, as the scene beside it shows it. A specimen: the identities and figures are illustrative.</figcaption>
+        <figcaption class="caption"><span class="js-only">Select the scene to switch views. </span><span data-b="text:pbCap">The same pull request, as the scene beside it shows it. A specimen: the identities and figures are illustrative.</span></figcaption>
       </figure>
     </div>
   </div>
 </section>
 
-<section class="sec wrap" id="now">
+<section class="sec wrap" id="limits">
   <div class="rail">
-    <p class="label" style="padding-top: 12px">Why now</p>
-    <h2 class="h1">The agents arrived before the controls.</h2>
+    <p class="label" style="padding-top: 12px">The limits</p>
+    <h2 class="h1">What an agent holds, and for how long.</h2>
   </div>
   <div class="rail" style="margin-top: 64px">
     <span></span>
     <div style="display: flex; flex-direction: column; gap: 16px">
       <div class="g3" style="column-gap: 32px; row-gap: 32px">
-        <div class="c-col"><p class="h1">Over 40%</p><p class="small muted">of pull requests on GitHub started with an agent's first draft by September 2026, up from 17% in March.</p><a class="lnk data" href="https://blog.github.com/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/" style="align-self: flex-start">GitHub Octoverse, 28 October 2026 →</a></div>
-        <div class="c-col"><p class="h1">+56.1%</p><p class="small muted">in the average time from review submission to merge at firms that adopted AI agents, in a study of 655 firms, while merged pull requests per worker-month rose 26.0%.</p><a class="lnk data" href="https://fion.ac/jellyfish.pdf" style="align-self: flex-start">Chen and Stratton, Harvard, version of 19 November 2026 →</a></div>
-        <div class="c-col"><p class="h1">3.2%</p><p class="small muted">secret-leak rate in commits assisted by one coding agent, against a 1.5% baseline across all public GitHub commits.</p><a class="lnk data" href="https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/" style="align-self: flex-start">GitGuardian, 17 March 2026, on 2025 data →</a></div>
+        <div class="c-col"><p class="h1">0</p><p class="small muted">repository tokens in the agent phase. The agent writes code with no credential for the repository.</p></div>
+        <div class="c-col"><p class="h1">1 hour</p><p class="small muted">is the longest a repository token lives. It is scoped to one repository and minted for one phase.</p></div>
+        <div class="c-col"><p class="h1">443</p><p class="small muted">is the only port out, to listed hosts only. Every connection is logged with its host and its size.</p></div>
       </div>
+      <p class="caption">Container mode, the reference for every control. Native mode on macOS is weaker below the agent.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band wrap" data-theme="dark" id="controls">
+  <div style="display: flex; flex-direction: column; gap: 24px">
+    <p class="label">The controls</p>
+    <h2 class="h1" style="max-width: 880px">The controls sit below the model.<span class="js-only"> Pick any part, or try to get past it.</span></h2>
+  </div>
+  <div class="tries js-only" style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start; margin-top: 56px; margin-bottom: 16px">
+    <span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+      <span class="label" style="margin-right: 8px; flex: 0 0 100%">One rule, in container mode. The dev agent tries to push to main</span>
+      <button class="btn btn-ghost btn-md" type="button" data-b="click:tryPush">Push to main</button>
+    </span>
+    <details class="more">
+      <summary>Eight more rules, and the token's path</summary>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 16px">
+        <template data-for="tries" data-as="t"><button class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label"></button></template>
+        <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Reach an unlisted host</button>
+        <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Commit its own key</button>
+        <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Change a protected path</button>
+        <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Write outside its lane</button>
+        <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Approve its own pull request</button>
+        <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Merge it itself</button>
+        <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Rewrite history</button>
+        <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Write code as the manager</button>
+        <button class="blk" type="button" aria-pressed="false" data-b="class:tokCls; aria-pressed:tokOn; click:tokToggle"><i></i>Follow the token</button>
+      </div>
+    </details>
+  </div>
+<div class="scroll"><div class="dg">
+<svg role="img" aria-label="From Tracker to Manager" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 112px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+<svg role="img" aria-label="From Manager to Dev agent" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 256px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+<svg role="img" aria-label="From Dev agent to Scan" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 400px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+<svg role="img" aria-label="From Scan to Finish" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 544px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+<svg role="img" aria-label="From Finish to Review" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 688px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-5)"></path></svg>
+<svg role="img" aria-label="From Review to Code host" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 832px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-6" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-6)"></path></svg>
+<svg role="img" aria-label="From Code host to A person" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 976px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-7" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-7)"></path></svg>
+<svg role="img" aria-label="From Dev agent to Egress proxy, for every outbound connection" width="8" height="39" viewBox="0 0 8 39" preserveAspectRatio="none" style="position: absolute; left: 340px; top: 176px; width: 8px; height: 39px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-8" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 35" marker-end="url(#dc-arrow-head-filled-8)"></path></svg>
+<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 0px; top: 40px; width: 112px; height: 136px" aria-pressed="false" data-b="class:dg.tracker.cls; aria-pressed:dg.tracker.on; click:dg.tracker.pick"><span><b>Tracker</b><br><span class="sub">the ticket</span><br><i data-b="text:dg.tracker.tag"></i></span></button>
+<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 144px; top: 40px; width: 112px; height: 136px" aria-pressed="false" data-b="class:dg.manager.cls; aria-pressed:dg.manager.on; click:dg.manager.pick"><svg class="fig" data-role="manager" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="37" width="4" height="10" rx="1"></rect><rect class="leg legB" x="17" y="37" width="4" height="10" rx="1"></rect><rect class="body" x="8.5" y="18" width="15" height="20" rx="2"></rect><rect class="trim" x="15.25" y="18" width="1.5" height="20"></rect><rect class="head" x="10" y="5" width="12" height="12" rx="2"></rect><rect class="cap" x="9" y="3" width="14" height="3.5" rx="1"></rect><rect class="eye" x="16.5" y="9.5" width="2" height="2.5"></rect><rect class="eye" x="20" y="9.5" width="2" height="2.5"></rect><g class="tool"><rect class="paper" x="21" y="21" width="8" height="10" rx="0.5"></rect><rect class="pline" x="22.5" y="23.5" width="5" height="1"></rect><rect class="pline" x="22.5" y="26" width="4" height="1"></rect><rect class="pline" x="22.5" y="28.5" width="5" height="1"></rect></g></svg><span><b>Manager</b><br><span class="sub">nord-api-manager</span><br><i data-b="text:dg.manager.tag"></i></span></button>
+<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 288px; top: 40px; width: 112px; height: 136px" aria-pressed="false" data-b="class:dg.agent.cls; aria-pressed:dg.agent.on; click:dg.agent.pick"><svg class="fig" data-role="dev" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="36" width="4" height="11" rx="1"></rect><rect class="leg legB" x="17" y="36" width="4" height="11" rx="1"></rect><rect class="body" x="9" y="20" width="14" height="17" rx="2"></rect><rect class="apron" x="11" y="25" width="10" height="12" rx="1"></rect><rect class="head" x="10" y="7" width="12" height="12" rx="2"></rect><rect class="band" x="10" y="7" width="12" height="3" rx="1"></rect><rect class="eye" x="16.5" y="12" width="2" height="2.5"></rect><rect class="eye" x="20" y="12" width="2" height="2.5"></rect><g class="tool"><rect class="handle" x="24" y="14" width="2" height="15" rx="0.5"></rect><rect class="hhead" x="21.5" y="11.5" width="7" height="4" rx="0.5"></rect></g></svg><span><b>Dev agent</b><br><span class="sub">in a container</span><br><i data-b="text:dg.agent.tag"></i></span></button>
+<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 432px; top: 40px; width: 112px; height: 136px" aria-pressed="false" data-b="class:dg.scan.cls; aria-pressed:dg.scan.on; click:dg.scan.pick"><span><b>Scan</b><br><span class="sub">secret scan, no network</span><br><i data-b="text:dg.scan.tag"></i></span></button>
+<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 576px; top: 40px; width: 112px; height: 136px" aria-pressed="false" data-b="class:dg.finish.cls; aria-pressed:dg.finish.on; click:dg.finish.pick"><span><b>Finish</b><br><span class="sub">push check, then push</span><br><i data-b="text:dg.finish.tag"></i></span></button>
+<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 720px; top: 40px; width: 112px; height: 136px" aria-pressed="false" data-b="class:dg.review.cls; aria-pressed:dg.review.on; click:dg.review.pick"><svg class="fig" data-role="manager" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="37" width="4" height="10" rx="1"></rect><rect class="leg legB" x="17" y="37" width="4" height="10" rx="1"></rect><rect class="body" x="8.5" y="18" width="15" height="20" rx="2"></rect><rect class="trim" x="15.25" y="18" width="1.5" height="20"></rect><rect class="head" x="10" y="5" width="12" height="12" rx="2"></rect><rect class="cap" x="9" y="3" width="14" height="3.5" rx="1"></rect><rect class="eye" x="16.5" y="9.5" width="2" height="2.5"></rect><rect class="eye" x="20" y="9.5" width="2" height="2.5"></rect><g class="tool"><rect class="paper" x="21" y="21" width="8" height="10" rx="0.5"></rect><rect class="pline" x="22.5" y="23.5" width="5" height="1"></rect><rect class="pline" x="22.5" y="26" width="4" height="1"></rect><rect class="pline" x="22.5" y="28.5" width="5" height="1"></rect></g></svg><span><b>Review</b><br><span class="sub">nord-api-manager</span><br><i data-b="text:dg.review.tag"></i></span></button>
+<button class="dcard no" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 864px; top: 40px; width: 112px; height: 136px" aria-pressed="true" data-b="class:dg.host.cls; aria-pressed:dg.host.on; click:dg.host.pick"><span><b>Code host</b><br><span class="sub">rulesets</span><br><i data-b="text:dg.host.tag">blocked</i></span></button>
+<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 1008px; top: 40px; width: 112px; height: 136px" aria-pressed="false" data-b="class:dg.person.cls; aria-pressed:dg.person.on; click:dg.person.pick"><span><b>A person</b><br><span class="sub">approves, merges</span><br><i data-b="text:dg.person.tag"></i></span></button>
+<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 288px; top: 216px; width: 112px; height: 104px" aria-pressed="false" data-b="class:dg.proxy.cls; aria-pressed:dg.proxy.on; click:dg.proxy.pick"><span><b>Egress proxy</b><br><span class="sub">the lane's list only</span><br><i data-b="text:dg.proxy.tag"></i></span></button>
+<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 0px; top: 328px; width: 1120px; height: 44px; flex-direction: row; gap: 16px" aria-pressed="false" data-b="class:dg.ledger.cls; aria-pressed:dg.ledger.on; click:dg.ledger.pick"><span><b>The ledger</b> <span class="sub">one record per change, written as the work happens</span> <i data-b="text:dg.ledger.tag"></i></span></button>
+<div id="dg-detail" style="position: absolute; left: 432px; top: 216px; width: 688px; height: 104px; box-sizing: border-box; padding: 12px 16px; border: 1px solid var(--rule); display: flex; flex-direction: column; gap: 4px; overflow: hidden"><p class="label" data-b="text:dName">blocked · push to main</p><p class="small" data-b="text:dText">The code host ruleset requires a pull request, and the agent phase holds no repository token to push with. The refusal is in the ledger below.</p></div>
+</div></div>
+  <p class="sr-only" role="status" aria-live="polite" data-b="text:say"></p>
+  <div class="split" style="grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: 24px; row-gap: 24px; margin-top: 32px">
+    <div class="scroll" style="background: var(--surface-sunken); border: 1px solid var(--rule)">
+      <div style="min-width: 640px">
+        <div class="lhead"><span>Replay</span><span>Identity</span><span>Event</span><span>Ticket</span><span>Detail</span></div>
+        <template data-for="ledger" data-as="r">
+          <button class="" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time"></span><span data-b="text:r.who"></span><span class="" data-b="class:r.actCls; text:r.act"></span><span data-b="text:r.ticket"></span><span data-b="text:r.refs"></span></button>
+        </template>
+        <button data-static tabindex="-1" class="lrow on" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time">+3:58</span><span data-b="text:r.who">nord-api-dev</span><span class="act oxide" data-b="class:r.actCls; text:r.act">policy_block</span><span data-b="text:r.ticket">NRD-147</span><span data-b="text:r.refs">push to main · pull request required</span></button>
+        <button data-static tabindex="-1" class="lrow" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time">+3:22</span><span data-b="text:r.who">nord-api-manager</span><span class="act green" data-b="class:r.actCls; text:r.act">approval</span><span data-b="text:r.ticket">NRD-144</span><span data-b="text:r.refs">#409 · one of two</span></button>
+        <button data-static tabindex="-1" class="lrow" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time">+2:59</span><span data-b="text:r.who">nord-api-qa</span><span class="act green" data-b="class:r.actCls; text:r.act">review_posted</span><span data-b="text:r.ticket">NRD-144</span><span data-b="text:r.refs">verification · no findings</span></button>
+        <button data-static tabindex="-1" class="lrow" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time">+2:23</span><span data-b="text:r.who">nord-api-dev</span><span class="act " data-b="class:r.actCls; text:r.act">commit</span><span data-b="text:r.ticket">NRD-144</span><span data-b="text:r.refs">7f3c2a1</span></button>
+        <button data-static tabindex="-1" class="lrow" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time">+1:38</span><span data-b="text:r.who">nord-api-dev</span><span class="act oxide" data-b="class:r.actCls; text:r.act">policy_block</span><span data-b="text:r.ticket">NRD-141</span><span data-b="text:r.refs">push check · deploy/api.yaml</span></button>
+        <button data-static tabindex="-1" class="lrow" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time">+0:52</span><span data-b="text:r.who">nord-api-manager</span><span class="act " data-b="class:r.actCls; text:r.act">dispatch</span><span data-b="text:r.ticket">NRD-146</span><span data-b="text:r.refs">delegated by k.vale</span></button>
+        <button data-static tabindex="-1" class="lrow" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time">+0:07</span><span data-b="text:r.who">k.vale</span><span class="act green" data-b="class:r.actCls; text:r.act">merge</span><span data-b="text:r.ticket">NRD-143</span><span data-b="text:r.refs">#408</span></button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="h3" data-b="text:selTitle">NRD-147</span><span class="status oxide" data-b="class:selStatusCls"><i></i><span data-b="text:selStatus">blocked</span></span></div>
+      <dl>
+        <template data-for="selFields" data-as="f">
+          <div class="" style="grid-template-columns: 96px minmax(0, 1fr)" data-b="class:f.cls"><dt class="label" data-b="text:f.label"></dt><dd><span data-b="text:f.a"></span><span class="faint" data-b="text:f.b"></span></dd></div>
+        </template>
+        <div data-static class="rec-row" style="grid-template-columns: 96px minmax(0, 1fr)" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Event</dt><dd><span data-b="text:f.a">policy_block</span><span class="faint" data-b="text:f.b"></span></dd></div>
+        <div data-static class="rec-row" style="grid-template-columns: 96px minmax(0, 1fr)" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Identity</dt><dd><span data-b="text:f.a">nord-api-dev</span><span class="faint" data-b="text:f.b">owner k.vale</span></dd></div>
+        <div data-static class="rec-row" style="grid-template-columns: 96px minmax(0, 1fr)" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Detail</dt><dd><span data-b="text:f.a">push to main · pull request required</span><span class="faint" data-b="text:f.b"></span></dd></div>
+        <div data-static class="rec-row no" style="grid-template-columns: 96px minmax(0, 1fr)" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Refused by</dt><dd><span data-b="text:f.a">code host ruleset</span><span class="faint" data-b="text:f.b">a pull request is required</span></dd></div>
+        <div data-static class="rec-row" style="grid-template-columns: 96px minmax(0, 1fr)" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Agent held</dt><dd><span data-b="text:f.a">no repository token</span><span class="faint" data-b="text:f.b">agent phase</span></dd></div>
+        <div data-static class="rec-row" style="grid-template-columns: 96px minmax(0, 1fr)" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Replay</dt><dd><span data-b="text:f.a">+3:58</span><span class="faint" data-b="text:f.b">replay time, not a record date</span></dd></div>
+      </dl>
+    </div>
+  </div>
+  <p class="caption" style="margin-top: 12px">A replay of the ledger of the floor at the top of this page, timed from the start of the replay. It opens on the refused push to main.<span class="js-only"> Each rule you try lands here too, and a row opens its event.</span> The specimen's own times are in the record at the top of the page: NRD-144 merged at 14:09 UTC on 2 December 2026. The identities and figures are illustrative.</p>
+  <p class="caption" style="margin-top: 12px">Container mode is the reference for every control. Native mode on macOS is weaker below the agent.</p>
+</section>
+
+<section class="sec wrap cmp" id="shape" style="border-top: 0">
+  <div class="rail">
+    <p class="label" style="padding-top: 12px">The shape</p>
+    <h2 class="h1">Small teams, named and owned.</h2>
+  </div>
+  <div class="rail" style="margin-top: 64px">
+    <span></span>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div class="g3" style="column-gap: 32px; row-gap: 32px">
+        <div class="c-col"><p class="h1">3</p><p class="small muted">identities per lane: a manager, a dev and a qa. Each is its own app on the code host and its own user in the tracker.</p></div>
+        <div class="c-col"><p class="h1">Up to 4</p><p class="small muted">phases per job: prepare, agent, scan and finish. Each phase holds only the credentials it needs.</p></div>
+        <div class="c-col"><p class="h1">1</p><p class="small muted">standing owner per lane. The owner holds the design, answers the questions of the manager and approves protected paths.</p></div>
+      </div>
+      <p class="caption">How a Sveit project is laid out. The builder below shows the same for any prefix and any lanes.</p>
     </div>
   </div>
 </section>
@@ -396,300 +710,6 @@
   </div>
 </section>
 
-<section class="sec wrap" id="shape">
-  <div class="rail">
-    <p class="label" style="padding-top: 12px">The shape</p>
-    <h2 class="h1">Small teams, named and owned.</h2>
-  </div>
-  <div class="rail" style="margin-top: 64px">
-    <span></span>
-    <div style="display: flex; flex-direction: column; gap: 16px">
-      <div class="g3" style="column-gap: 32px; row-gap: 32px">
-        <div class="c-col"><p class="h1">3</p><p class="small muted">identities per lane: a manager, a dev and a qa. Each is its own app on the code host and its own user in the tracker.</p></div>
-        <div class="c-col"><p class="h1">Up to 4</p><p class="small muted">phases per job: prepare, agent, scan and finish. Each phase holds only the credentials it needs.</p></div>
-        <div class="c-col"><p class="h1">1</p><p class="small muted">standing owner per lane. The owner holds the design, answers the questions of the manager and approves protected paths.</p></div>
-      </div>
-      <p class="caption">How a Sveit project is laid out. The builder above shows the same for any prefix and any lanes.</p>
-    </div>
-  </div>
-</section>
-
-<section class="sec wrap" id="work">
-  <div class="rail">
-    <p class="label" style="padding-top: 12px">The work</p>
-    <div style="display: flex; flex-direction: column; gap: 24px">
-      <h2 class="h1">From a ticket to a reviewed pull request.</h2>
-      <p class="lead muted">A small team of agents, each a named identity: a manager, a dev and a qa. People hold the design and make every merge. Follow one change, or pick a station.</p>
-    </div>
-  </div>
-  <div class="panel" style="margin-top: 64px">
-    <div class="wk live screen-on lamp-green door-open" data-b="class:wkCls">
-      <div class="strip">
-        <div class="floor-line"></div>
-    <div class="st" style="left: 14%" aria-hidden="true">
-      <svg width="64" height="74" viewBox="0 0 64 74"><path class="ln" d="M32 74V36M20 74H44M6 30L58 22L60 32L8 40Z"></path><rect class="pg" x="24" y="23" width="15" height="9"></rect></svg>
-    </div>
-    <div class="st" style="left: 34%" aria-hidden="true">
-      <svg width="170" height="84" viewBox="0 0 170 84"><path class="ln" d="M2 46H168M2 46V40H168V46M14 46V84M156 46V84M14 70H156M85 36V40M72 40H98"></path><rect class="mon" x="58" y="4" width="54" height="32"></rect><rect class="scr scr1" x="64" y="10" width="34" height="2.5"></rect><rect class="scr scr2" x="64" y="16" width="26" height="2.5"></rect><rect class="scr scr3" x="64" y="22" width="38" height="2.5"></rect><rect class="scr scr4" x="64" y="28" width="18" height="2.5"></rect><path class="ln" d="M128 40V30H148V40"></path></svg>
-    </div>
-    <div class="st" style="left: 52%" aria-hidden="true">
-      <svg width="70" height="120" viewBox="0 0 70 120"><path class="ln" d="M6 120V6H64V120M2 6H68"></path><rect class="sensor" x="30" y="0" width="10" height="4"></rect><rect class="beam" x="9" y="10" width="52" height="1.5"></rect></svg>
-    </div>
-    <div class="st" style="left: 66%" aria-hidden="true">
-      <svg width="96" height="92" viewBox="0 0 96 92"><path class="ln" d="M40 12V4H56V12"></path><rect class="cab" x="8" y="12" width="80" height="80"></rect><path class="ln" d="M8 32H88M20 46H76M20 54H76M20 62H76M20 70H60"></path><rect class="led led1" x="18" y="19" width="6" height="6"></rect><rect class="led led2" x="30" y="19" width="6" height="6"></rect><rect class="led led3" x="42" y="19" width="6" height="6"></rect><rect class="gauge" x="60" y="20" width="20" height="4"></rect></svg>
-    </div>
-    <div class="st" style="left: 86%" aria-hidden="true">
-      <svg width="76" height="134" viewBox="0 0 76 134"><rect class="lamp" x="31" y="0" width="14" height="7"></rect><path class="ln" d="M4 134V14H72V134"></path><rect class="door" x="8" y="18" width="60" height="116"></rect><rect class="knob" x="58" y="76" width="4" height="4"></rect></svg>
-    </div>
-            <div data-if="wHasPin" class="pins"><span class="pin green" data-b="class:wPinCls; text:wPin">#409 · NRD-144</span><span class="pin-note" data-b="text:wPinNote">merged by k.vale</span></div>
-    <span class="sl label" style="left: 14%">intake</span>
-    <span class="sl label" style="left: 34%">prepare · agent</span>
-    <span class="sl label" style="left: 52%">scan</span>
-    <span class="sl label" style="left: 66%">finish</span>
-    <span class="sl sl-gate label" style="left: 86%">pull request</span>
-        <button class="hit js-only" type="button" style="left: 14%" aria-label="Go to intake" data-b="click:wkSteps.0.pick"></button>
-        <button class="hit js-only" type="button" style="left: 34%" aria-label="Go to prepare and agent" data-b="click:wkSteps.1.pick"></button>
-        <button class="hit js-only" type="button" style="left: 52%" aria-label="Go to scan" data-b="click:wkSteps.2.pick"></button>
-        <button class="hit js-only" type="button" style="left: 66%" aria-label="Go to finish" data-b="click:wkSteps.3.pick"></button>
-        <button class="hit js-only" type="button" style="left: 86%" aria-label="Go to pull request" data-b="click:wkSteps.4.pick"></button>
-      <div class="ag r-manager a-read" style="left: 12.2%" data-b="class:wmgr.cls; style-left:wmgr.left">
-        <span data-if="wmgr.hasCard" class="ag-card" hidden data-b="text:wmgr.card">NRD-144</span>
-        <span class="ag-name">nord-api-manager</span><svg class="fig" width="44" height="66" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="37" width="4" height="10" rx="1"></rect><rect class="leg legB" x="17" y="37" width="4" height="10" rx="1"></rect><rect class="body" x="8.5" y="18" width="15" height="20" rx="2"></rect><rect class="trim" x="15.25" y="18" width="1.5" height="20"></rect><rect class="head" x="10" y="5" width="12" height="12" rx="2"></rect><rect class="cap" x="9" y="3" width="14" height="3.5" rx="1"></rect><rect class="eye" x="16.5" y="9.5" width="2" height="2.5"></rect><rect class="eye" x="20" y="9.5" width="2" height="2.5"></rect><g class="tool"><rect class="paper" x="21" y="21" width="8" height="10" rx="0.5"></rect><rect class="pline" x="22.5" y="23.5" width="5" height="1"></rect><rect class="pline" x="22.5" y="26" width="4" height="1"></rect><rect class="pline" x="22.5" y="28.5" width="5" height="1"></rect></g></svg>
-      </div>
-      <div class="ag r-dev a-wait" style="left: 31.4%" data-b="class:wdev.cls; style-left:wdev.left">
-        <span data-if="wdev.hasCard" class="ag-card" hidden data-b="text:wdev.card"></span>
-        <span class="ag-name">nord-api-dev</span><svg class="fig" width="44" height="66" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="36" width="4" height="11" rx="1"></rect><rect class="leg legB" x="17" y="36" width="4" height="11" rx="1"></rect><rect class="body" x="9" y="20" width="14" height="17" rx="2"></rect><rect class="apron" x="11" y="25" width="10" height="12" rx="1"></rect><rect class="head" x="10" y="7" width="12" height="12" rx="2"></rect><rect class="band" x="10" y="7" width="12" height="3" rx="1"></rect><rect class="eye" x="16.5" y="12" width="2" height="2.5"></rect><rect class="eye" x="20" y="12" width="2" height="2.5"></rect><g class="tool"><rect class="handle" x="24" y="14" width="2" height="15" rx="0.5"></rect><rect class="hhead" x="21.5" y="11.5" width="7" height="4" rx="0.5"></rect></g></svg>
-      </div>
-      <div class="ag r-qa a-wait" style="left: 63.6%" data-b="class:wqa.cls; style-left:wqa.left">
-        <span data-if="wqa.hasCard" class="ag-card" hidden data-b="text:wqa.card"></span>
-        <span class="ag-name">nord-api-qa</span><svg class="fig" width="44" height="66" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="36" width="4" height="11" rx="1"></rect><rect class="leg legB" x="17" y="36" width="4" height="11" rx="1"></rect><rect class="body" x="9" y="20" width="14" height="17" rx="2"></rect><rect class="trim" x="9" y="30" width="14" height="1.5"></rect><rect class="head" x="10" y="7" width="12" height="12" rx="2"></rect><rect class="visor" x="15" y="10.5" width="8" height="4" rx="1"></rect><g class="tool"><rect class="handle" x="22.5" y="25" width="2" height="9" rx="0.5" transform="rotate(-30 23.5 29.5)"></rect><circle class="glass" cx="27.5" cy="21" r="4"></circle></g></svg>
-      </div>
-      </div>
-    </div>
-    <div class="steps js-only">
-      <button class="btn btn-ghost btn-md" type="button" style="flex: none; min-width: 76px" data-b="click:wkToggle; text:wkWord">Play</button>
-      <div class="scrubs" role="group" aria-label="Stages of the change">
-      <template data-for="wkSteps" data-as="a">
-        <button class="" type="button" data-b="class:a.cls; aria-current:a.cur; click:a.pick"><i><b data-b="style-width:a.w"></b></i><span data-b="text:a.name"></span></button>
-      </template>
-      <button data-static class="scrub done" type="button" data-b="class:a.cls; aria-current:a.cur; click:a.pick"><i><b style="width: 100%" data-b="style-width:a.w"></b></i><span data-b="text:a.name">intake</span></button>
-      <button data-static class="scrub done" type="button" data-b="class:a.cls; aria-current:a.cur; click:a.pick"><i><b style="width: 100%" data-b="style-width:a.w"></b></i><span data-b="text:a.name">agent</span></button>
-      <button data-static class="scrub done" type="button" data-b="class:a.cls; aria-current:a.cur; click:a.pick"><i><b style="width: 100%" data-b="style-width:a.w"></b></i><span data-b="text:a.name">scan</span></button>
-      <button data-static class="scrub done" type="button" data-b="class:a.cls; aria-current:a.cur; click:a.pick"><i><b style="width: 100%" data-b="style-width:a.w"></b></i><span data-b="text:a.name">finish</span></button>
-      <button data-static class="scrub done" type="button" data-b="class:a.cls; aria-current:a.cur; click:a.pick"><i><b style="width: 100%" data-b="style-width:a.w"></b></i><span data-b="text:a.name">review</span></button>
-      <button data-static class="scrub on" type="button" aria-current="step" data-b="class:a.cls; aria-current:a.cur; click:a.pick"><i><b style="width: 100%" data-b="style-width:a.w"></b></i><span data-b="text:a.name">merge</span></button>
-      </div>
-    </div>
-    <div class="split" style="grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: 48px; padding: 32px 24px 24px">
-      <div style="display: flex; flex-direction: column; gap: 12px; min-height: 150px">
-        <p class="label" data-b="text:wkKicker">merge · 14:06 to 14:09 UTC</p>
-        <p class="h1" data-b="text:wkText">A person approves and merges.</p>
-        <p class="body muted" data-b="text:wkSub">k.vale approves at 14:06 and merges at 14:09. The record is complete at the merge.</p>
-      </div>
-      <div style="border: 1px solid var(--rule); background: var(--ground)">
-        <div class="panel-h"><span class="h3">NRD-144</span><span class="status green" data-b="class:recStatusCls"><i></i><span data-b="text:recStatus">merged</span></span></div>
-        <dl>
-          <template data-for="recFields" data-as="f">
-            <div class="" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label"></dt><dd><span data-b="text:f.a"></span><span class="" data-b="class:f.bc; text:f.b"></span><span class="" data-b="class:f.bc; text:f.c"></span></dd></div>
-          </template>
-          <div data-static class="rec-row" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Ticket</dt><dd><span data-b="text:f.a">NRD-144</span><span class="faint" data-b="class:f.bc; text:f.b">Linear</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
-          <div data-static class="rec-row" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Identity</dt><dd><span data-b="text:f.a">nord-api-dev</span><span class="faint" data-b="class:f.bc; text:f.b">owner k.vale</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
-          <div data-static class="rec-row" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Commits</dt><dd><span data-b="text:f.a">3 commits</span><span class="faint" data-b="class:f.bc; text:f.b">7f3c2a1</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
-          <div data-static class="rec-row" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Checks</dt><dd><span data-b="text:f.a">secret scan passed</span><span class="" data-b="class:f.bc; text:f.b">push check passed</span><span class="" data-b="class:f.bc; text:f.c">14 required checks passed</span></dd></div>
-          <div data-static class="rec-row ok" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Approved by</dt><dd><span data-b="text:f.a">nord-api-manager</span><span class="faint" data-b="class:f.bc; text:f.b">2026-12-02 13:58 UTC</span><span class="faint" data-b="class:f.bc; text:f.c">an agent, one of two</span></dd></div>
-          <div data-static class="rec-row ok" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Approved by</dt><dd><span data-b="text:f.a">k.vale</span><span class="faint" data-b="class:f.bc; text:f.b">2026-12-02 14:06 UTC</span><span class="faint" data-b="class:f.bc; text:f.c">a person, the approval the code host requires</span></dd></div>
-          <div data-static class="rec-row ok" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Merged by</dt><dd><span data-b="text:f.a">k.vale</span><span class="faint" data-b="class:f.bc; text:f.b">2026-12-02 14:09 UTC</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
-          <div data-static class="rec-row" style="padding-top: 6px; padding-bottom: 6px" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Cost</dt><dd><span data-b="text:f.a">USD 1.84</span><span class="faint" data-b="class:f.bc; text:f.b">412k tokens</span><span class="faint" data-b="class:f.bc; text:f.c">11m 40s</span></dd></div>
-        </dl>
-      </div>
-    </div>
-  </div>
-  <p class="caption" style="margin-top: 12px">The record fills in as each station finishes. A specimen: the identities and figures are illustrative.</p>
-</section>
-
-<section class="sec wrap" id="limits">
-  <div class="rail">
-    <p class="label" style="padding-top: 12px">The limits</p>
-    <h2 class="h1">What an agent holds, and for how long.</h2>
-  </div>
-  <div class="rail" style="margin-top: 64px">
-    <span></span>
-    <div style="display: flex; flex-direction: column; gap: 16px">
-      <div class="g3" style="column-gap: 32px; row-gap: 32px">
-        <div class="c-col"><p class="h1">0</p><p class="small muted">repository tokens in the agent phase. The agent writes code with no credential for the repository.</p></div>
-        <div class="c-col"><p class="h1">1 hour</p><p class="small muted">is the longest a repository token lives. It is scoped to one repository and minted for one phase.</p></div>
-        <div class="c-col"><p class="h1">443</p><p class="small muted">is the only port out, to listed hosts only. Every connection is logged with its host and its size.</p></div>
-      </div>
-      <p class="caption">Container mode, the reference for every control. Native mode on macOS is weaker below the agent.</p>
-    </div>
-  </div>
-</section>
-
-<section class="band wrap" data-theme="dark" id="controls">
-  <div style="display: flex; flex-direction: column; gap: 24px">
-    <p class="label">The controls</p>
-    <h2 class="h1" style="max-width: 880px">The controls sit below the model.<span class="js-only"> Pick any part, or try to get past it.</span></h2>
-  </div>
-  <div class="tries js-only" style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; align-items: flex-end; margin-top: 56px; margin-bottom: 16px">
-    <span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
-      <span class="label" style="margin-right: 8px; flex: 0 0 100%">Nine rules, in container mode. Try to get past each one</span>
-      <template data-for="tries" data-as="t"><button class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label"></button></template>
-      <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Push to main</button>
-      <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Reach an unlisted host</button>
-      <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Commit its own key</button>
-      <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Change a protected path</button>
-      <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Write outside its lane</button>
-      <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Approve its own pull request</button>
-      <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Merge it itself</button>
-      <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Rewrite history</button>
-      <button data-static class="btn btn-ghost btn-md" type="button" data-b="click:t.pick; text:t.label">Write code as the manager</button>
-    </span>
-    <button class="blk" type="button" aria-pressed="false" data-b="class:tokCls; aria-pressed:tokOn; click:tokToggle"><i></i>Follow the token</button>
-  </div>
-<div class="scroll"><div class="dg">
-<svg role="img" aria-label="From Tracker to Manager" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 112px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
-<svg role="img" aria-label="From Manager to Dev agent" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 256px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
-<svg role="img" aria-label="From Dev agent to Scan" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 400px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
-<svg role="img" aria-label="From Scan to Finish" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 544px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
-<svg role="img" aria-label="From Finish to Review" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 688px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-5)"></path></svg>
-<svg role="img" aria-label="From Review to Code host" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 832px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-6" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-6)"></path></svg>
-<svg role="img" aria-label="From Code host to A person" width="31" height="8" viewBox="0 0 31 8" preserveAspectRatio="none" style="position: absolute; left: 976px; top: 104px; width: 31px; height: 8px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-7" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 0 4 L 27 4" marker-end="url(#dc-arrow-head-filled-7)"></path></svg>
-<svg role="img" aria-label="From Dev agent to Egress proxy, for every outbound connection" width="8" height="39" viewBox="0 0 8 39" preserveAspectRatio="none" style="position: absolute; left: 340px; top: 176px; width: 8px; height: 39px; overflow: visible; fill: none; stroke: #636c69; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-8" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#636c69" stroke="none" style="stroke: none; fill: #636c69; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 35" marker-end="url(#dc-arrow-head-filled-8)"></path></svg>
-<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 0px; top: 40px; width: 112px; height: 136px" aria-pressed="false" data-b="class:dg.tracker.cls; aria-pressed:dg.tracker.on; click:dg.tracker.pick"><span><b>Tracker</b><br><span class="sub">the ticket</span><br><i data-b="text:dg.tracker.tag"></i></span></button>
-<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 144px; top: 40px; width: 112px; height: 136px" aria-pressed="false" data-b="class:dg.manager.cls; aria-pressed:dg.manager.on; click:dg.manager.pick"><svg class="fig" data-role="manager" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="37" width="4" height="10" rx="1"></rect><rect class="leg legB" x="17" y="37" width="4" height="10" rx="1"></rect><rect class="body" x="8.5" y="18" width="15" height="20" rx="2"></rect><rect class="trim" x="15.25" y="18" width="1.5" height="20"></rect><rect class="head" x="10" y="5" width="12" height="12" rx="2"></rect><rect class="cap" x="9" y="3" width="14" height="3.5" rx="1"></rect><rect class="eye" x="16.5" y="9.5" width="2" height="2.5"></rect><rect class="eye" x="20" y="9.5" width="2" height="2.5"></rect><g class="tool"><rect class="paper" x="21" y="21" width="8" height="10" rx="0.5"></rect><rect class="pline" x="22.5" y="23.5" width="5" height="1"></rect><rect class="pline" x="22.5" y="26" width="4" height="1"></rect><rect class="pline" x="22.5" y="28.5" width="5" height="1"></rect></g></svg><span><b>Manager</b><br><span class="sub">nord-api-manager</span><br><i data-b="text:dg.manager.tag"></i></span></button>
-<button class="dcard on" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 288px; top: 40px; width: 112px; height: 136px" aria-pressed="true" data-b="class:dg.agent.cls; aria-pressed:dg.agent.on; click:dg.agent.pick"><svg class="fig" data-role="dev" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="36" width="4" height="11" rx="1"></rect><rect class="leg legB" x="17" y="36" width="4" height="11" rx="1"></rect><rect class="body" x="9" y="20" width="14" height="17" rx="2"></rect><rect class="apron" x="11" y="25" width="10" height="12" rx="1"></rect><rect class="head" x="10" y="7" width="12" height="12" rx="2"></rect><rect class="band" x="10" y="7" width="12" height="3" rx="1"></rect><rect class="eye" x="16.5" y="12" width="2" height="2.5"></rect><rect class="eye" x="20" y="12" width="2" height="2.5"></rect><g class="tool"><rect class="handle" x="24" y="14" width="2" height="15" rx="0.5"></rect><rect class="hhead" x="21.5" y="11.5" width="7" height="4" rx="0.5"></rect></g></svg><span><b>Dev agent</b><br><span class="sub">in a container</span><br><i data-b="text:dg.agent.tag"></i></span></button>
-<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 432px; top: 40px; width: 112px; height: 136px" aria-pressed="false" data-b="class:dg.scan.cls; aria-pressed:dg.scan.on; click:dg.scan.pick"><span><b>Scan</b><br><span class="sub">secret scan, no network</span><br><i data-b="text:dg.scan.tag"></i></span></button>
-<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 576px; top: 40px; width: 112px; height: 136px" aria-pressed="false" data-b="class:dg.finish.cls; aria-pressed:dg.finish.on; click:dg.finish.pick"><span><b>Finish</b><br><span class="sub">push check, then push</span><br><i data-b="text:dg.finish.tag"></i></span></button>
-<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 720px; top: 40px; width: 112px; height: 136px" aria-pressed="false" data-b="class:dg.review.cls; aria-pressed:dg.review.on; click:dg.review.pick"><svg class="fig" data-role="manager" width="22" height="33" viewBox="0 0 32 48" aria-hidden="true"><rect class="leg legA" x="11" y="37" width="4" height="10" rx="1"></rect><rect class="leg legB" x="17" y="37" width="4" height="10" rx="1"></rect><rect class="body" x="8.5" y="18" width="15" height="20" rx="2"></rect><rect class="trim" x="15.25" y="18" width="1.5" height="20"></rect><rect class="head" x="10" y="5" width="12" height="12" rx="2"></rect><rect class="cap" x="9" y="3" width="14" height="3.5" rx="1"></rect><rect class="eye" x="16.5" y="9.5" width="2" height="2.5"></rect><rect class="eye" x="20" y="9.5" width="2" height="2.5"></rect><g class="tool"><rect class="paper" x="21" y="21" width="8" height="10" rx="0.5"></rect><rect class="pline" x="22.5" y="23.5" width="5" height="1"></rect><rect class="pline" x="22.5" y="26" width="4" height="1"></rect><rect class="pline" x="22.5" y="28.5" width="5" height="1"></rect></g></svg><span><b>Review</b><br><span class="sub">nord-api-manager</span><br><i data-b="text:dg.review.tag"></i></span></button>
-<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 864px; top: 40px; width: 112px; height: 136px" aria-pressed="false" data-b="class:dg.host.cls; aria-pressed:dg.host.on; click:dg.host.pick"><span><b>Code host</b><br><span class="sub">rulesets</span><br><i data-b="text:dg.host.tag"></i></span></button>
-<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 1008px; top: 40px; width: 112px; height: 136px" aria-pressed="false" data-b="class:dg.person.cls; aria-pressed:dg.person.on; click:dg.person.pick"><span><b>A person</b><br><span class="sub">approves, merges</span><br><i data-b="text:dg.person.tag"></i></span></button>
-<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 288px; top: 216px; width: 112px; height: 104px" aria-pressed="false" data-b="class:dg.proxy.cls; aria-pressed:dg.proxy.on; click:dg.proxy.pick"><span><b>Egress proxy</b><br><span class="sub">the lane's list only</span><br><i data-b="text:dg.proxy.tag"></i></span></button>
-<button class="dcard" type="button" tabindex="-1" data-js-focus aria-controls="dg-detail" style="left: 0px; top: 328px; width: 1120px; height: 44px; flex-direction: row; gap: 16px" aria-pressed="false" data-b="class:dg.ledger.cls; aria-pressed:dg.ledger.on; click:dg.ledger.pick"><span><b>The ledger</b> <span class="sub">one record per change, written as the work happens</span> <i data-b="text:dg.ledger.tag"></i></span></button>
-<div id="dg-detail" style="position: absolute; left: 432px; top: 216px; width: 688px; height: 104px; box-sizing: border-box; padding: 12px 16px; border: 1px solid var(--rule); display: flex; flex-direction: column; gap: 4px; overflow: hidden"><p class="label" data-b="text:dName">Dev agent</p><p class="small" data-b="text:dText">Writes the change in a container. It holds no repository token, and its outbound traffic goes through the egress proxy.</p></div>
-</div></div>
-  <p class="sr-only" role="status" aria-live="polite" data-b="text:say"></p>
-  <div class="split" style="grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: 24px; row-gap: 24px; margin-top: 32px">
-    <div class="scroll" style="background: var(--surface-sunken); border: 1px solid var(--rule)">
-      <div style="min-width: 640px">
-        <div class="lhead"><span>Replay</span><span>Identity</span><span>Event</span><span>Ticket</span><span>Detail</span></div>
-        <template data-for="ledger" data-as="r">
-          <button class="" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time"></span><span data-b="text:r.who"></span><span class="" data-b="class:r.actCls; text:r.act"></span><span data-b="text:r.ticket"></span><span data-b="text:r.refs"></span></button>
-        </template>
-        <button data-static tabindex="-1" class="lrow on" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time">+3:22</span><span data-b="text:r.who">nord-api-manager</span><span class="act green" data-b="class:r.actCls; text:r.act">approval</span><span data-b="text:r.ticket">NRD-144</span><span data-b="text:r.refs">#409 · one of two</span></button>
-        <button data-static tabindex="-1" class="lrow" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time">+2:59</span><span data-b="text:r.who">nord-api-qa</span><span class="act green" data-b="class:r.actCls; text:r.act">review_posted</span><span data-b="text:r.ticket">NRD-144</span><span data-b="text:r.refs">verification · no findings</span></button>
-        <button data-static tabindex="-1" class="lrow" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time">+2:23</span><span data-b="text:r.who">nord-api-dev</span><span class="act " data-b="class:r.actCls; text:r.act">commit</span><span data-b="text:r.ticket">NRD-144</span><span data-b="text:r.refs">7f3c2a1</span></button>
-        <button data-static tabindex="-1" class="lrow" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time">+1:38</span><span data-b="text:r.who">nord-api-dev</span><span class="act oxide" data-b="class:r.actCls; text:r.act">policy_block</span><span data-b="text:r.ticket">NRD-141</span><span data-b="text:r.refs">push check · deploy/api.yaml</span></button>
-        <button data-static tabindex="-1" class="lrow" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time">+0:52</span><span data-b="text:r.who">nord-api-manager</span><span class="act " data-b="class:r.actCls; text:r.act">dispatch</span><span data-b="text:r.ticket">NRD-146</span><span data-b="text:r.refs">delegated by k.vale</span></button>
-        <button data-static tabindex="-1" class="lrow" type="button" data-js-focus data-b="class:r.cls; click:r.pick"><span data-b="text:r.time">+0:07</span><span data-b="text:r.who">k.vale</span><span class="act green" data-b="class:r.actCls; text:r.act">merge</span><span data-b="text:r.ticket">NRD-143</span><span data-b="text:r.refs">#408</span></button>
-      </div>
-    </div>
-    <div class="panel">
-      <div class="panel-h"><span class="h3" data-b="text:selTitle">NRD-144</span><span class="status green" data-b="class:selStatusCls"><i></i><span data-b="text:selStatus">approved</span></span></div>
-      <dl>
-        <template data-for="selFields" data-as="f">
-          <div class="" style="grid-template-columns: 96px minmax(0, 1fr)" data-b="class:f.cls"><dt class="label" data-b="text:f.label"></dt><dd><span data-b="text:f.a"></span><span class="faint" data-b="text:f.b"></span></dd></div>
-        </template>
-        <div data-static class="rec-row" style="grid-template-columns: 96px minmax(0, 1fr)" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Event</dt><dd><span data-b="text:f.a">approval</span><span class="faint" data-b="text:f.b"></span></dd></div>
-        <div data-static class="rec-row" style="grid-template-columns: 96px minmax(0, 1fr)" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Identity</dt><dd><span data-b="text:f.a">nord-api-manager</span><span class="faint" data-b="text:f.b">owner k.vale</span></dd></div>
-        <div data-static class="rec-row" style="grid-template-columns: 96px minmax(0, 1fr)" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Detail</dt><dd><span data-b="text:f.a">#409 · one of two</span><span class="faint" data-b="text:f.b"></span></dd></div>
-        <div data-static class="rec-row" style="grid-template-columns: 96px minmax(0, 1fr)" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Replay</dt><dd><span data-b="text:f.a">+3:22</span><span class="faint" data-b="text:f.b">replay time, not a record date</span></dd></div>
-        <div data-static class="rec-row" style="grid-template-columns: 96px minmax(0, 1fr)" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Recorded</dt><dd><span data-b="text:f.a">2026-12-02 13:58 UTC</span><span class="faint" data-b="text:f.b">the specimen's own time</span></dd></div>
-      </dl>
-    </div>
-  </div>
-  <p class="caption" style="margin-top: 12px">A replay of the ledger of the floor at the top of this page, timed from the start of the replay.<span class="js-only"> Each refusal above lands here, and a row opens its event.</span> The specimen's own times are in the record below: NRD-144 merged at 14:09 UTC on 2 December 2026. The identities and figures are illustrative.</p>
-  <p class="caption" style="margin-top: 12px">Container mode is the reference for every control. Native mode on macOS is weaker below the agent.</p>
-</section>
-
-<section class="sec wrap" id="record" style="border-top: 0">
-  <div class="rail">
-    <p class="label" style="padding-top: 12px">The record</p>
-    <div style="display: flex; flex-direction: column; gap: 24px">
-      <h2 class="h1">Four people ask. One record answers.</h2>
-      <p class="lead muted">What was asked, who did it, who approved it and what it cost. The record is written at the source, and it reads the same to everyone who asks.</p>
-    </div>
-  </div>
-  <div class="split" style="grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 32px; margin-top: 64px">
-    <div role="group" aria-label="Who asks" style="display: flex; flex-direction: column; gap: 8px">
-      <p class="label" style="margin-bottom: 8px">Who asks</p>
-      <div class="js-only" style="display: flex; flex-direction: column; gap: 8px">
-        <template data-for="askers" data-as="a">
-          <button class="" type="button" data-b="class:a.cls; aria-pressed:a.on; click:a.pick"><i></i><span class="body strong" data-b="text:a.who"></span><span class="small muted" data-b="text:a.q"></span></button>
-        </template>
-        <button data-static class="opt on" type="button" aria-pressed="true" data-b="class:a.cls; aria-pressed:a.on; click:a.pick"><i></i><span class="body strong" data-b="text:a.who">The client, by contract</span><span class="small muted" data-b="text:a.q">Did a person approve and merge this change?</span></button>
-        <button data-static class="opt" type="button" aria-pressed="false" data-b="class:a.cls; aria-pressed:a.on; click:a.pick"><i></i><span class="body strong" data-b="text:a.who">The engineering lead, after an incident</span><span class="small muted" data-b="text:a.q">Which change, whose agent, what did it cost?</span></button>
-        <button data-static class="opt" type="button" aria-pressed="false" data-b="class:a.cls; aria-pressed:a.on; click:a.pick"><i></i><span class="body strong" data-b="text:a.who">The security reviewer</span><span class="small muted" data-b="text:a.q">Who held the token and what could it reach?</span></button>
-        <button data-static class="opt" type="button" aria-pressed="false" data-b="class:a.cls; aria-pressed:a.on; click:a.pick"><i></i><span class="body strong" data-b="text:a.who">The auditor or supervisor</span><span class="small muted" data-b="text:a.q">Who requested it, who approved it, what was tested?</span></button>
-      </div>
-      <div class="ask-s nojs"><p class="body strong">The client, by contract</p><p class="small muted">Did a person approve and merge this change?</p><p class="body">Yes. nord-api-manager, an agent, reviewed it and approved as one of two at 13:58 UTC. k.vale, a person, approved at 14:06 UTC and merged at 14:09 UTC. The code host requires the approval of a person on every merge, and only people can merge.</p></div>
-      <div class="ask-s nojs"><p class="body strong">The engineering lead, after an incident</p><p class="small muted">Which change, whose agent, what did it cost?</p><p class="body">NRD-144, written by nord-api-dev, whose standing owner is k.vale. It cost USD 1.84.</p></div>
-      <div class="ask-s nojs"><p class="body strong">The security reviewer</p><p class="small muted">Who held the token and what could it reach?</p><p class="body">The record names the identity, nord-api-dev, and the checks: the scan and the push check ran outside the agent and passed. Token scope is policy, the same for every job. The agent phase holds no repository token. Prepare and finish each get a token for this one repository that lives at most an hour. This change ran in container mode, where the agent phase can connect only through the egress proxy, to listed hosts on port 443: the model vendor and the role's allowlist. The record does not list tokens or connections. The egress proxy logs every connection with its host and size.</p><a class="lnk small" href="#limits" style="align-self: flex-start">The limits: what an agent holds, and for how long</a></div>
-      <div class="ask-s nojs"><p class="body strong">The auditor or supervisor</p><p class="small muted">Who requested it, who approved it, what was tested?</p><p class="body">The record names ticket NRD-144, where the request was made. A requester field arrives in the pilot release. Approved by nord-api-manager, an agent, as one of two, and by k.vale, a person. Tested: the secret scan, the push check and 14 required checks.</p></div>
-    </div>
-    <div style="display: flex; flex-direction: column; gap: 24px">
-      <div class="panel">
-        <div class="panel-h">
-          <span style="display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap"><span class="h3">NRD-144</span><span class="small muted">Retry webhook delivery with backoff</span></span>
-          <span class="status green"><i></i>merged</span>
-        </div>
-        <dl>
-          <template data-for="askFields" data-as="f">
-            <div class="" data-b="class:f.cls"><dt class="label" data-b="text:f.label"></dt><dd><span data-b="text:f.a"></span><span class="" data-b="class:f.bc; text:f.b"></span><span class="" data-b="class:f.bc; text:f.c"></span></dd></div>
-          </template>
-          <div data-static class="rec-row" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Ticket</dt><dd><span data-b="text:f.a">NRD-144</span><span class="faint" data-b="class:f.bc; text:f.b">Linear</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
-          <div data-static class="rec-row dim" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Requester</dt><dd><span data-b="text:f.a">in the pilot release</span><span class="faint" data-b="class:f.bc; text:f.b">today the record names the ticket, NRD-144</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
-          <div data-static class="rec-row" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Identity</dt><dd><span data-b="text:f.a">nord-api-dev</span><span class="faint" data-b="class:f.bc; text:f.b">owner k.vale</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
-          <div data-static class="rec-row" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Commits</dt><dd><span data-b="text:f.a">3 commits</span><span class="faint" data-b="class:f.bc; text:f.b">7f3c2a1</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
-          <div data-static class="rec-row" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Checks</dt><dd><span data-b="text:f.a">secret scan passed</span><span class="" data-b="class:f.bc; text:f.b">push check passed</span><span class="" data-b="class:f.bc; text:f.c">14 required checks passed</span></dd></div>
-          <div data-static class="rec-row ok" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Approved by</dt><dd><span data-b="text:f.a">nord-api-manager</span><span class="faint" data-b="class:f.bc; text:f.b">2026-12-02 13:58 UTC</span><span class="faint" data-b="class:f.bc; text:f.c">an agent, one of two</span></dd></div>
-          <div data-static class="rec-row ok" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Approved by</dt><dd><span data-b="text:f.a">k.vale</span><span class="faint" data-b="class:f.bc; text:f.b">2026-12-02 14:06 UTC</span><span class="faint" data-b="class:f.bc; text:f.c">a person, the approval the code host requires</span></dd></div>
-          <div data-static class="rec-row ok" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Merged by</dt><dd><span data-b="text:f.a">k.vale</span><span class="faint" data-b="class:f.bc; text:f.b">2026-12-02 14:09 UTC</span><span class="faint" data-b="class:f.bc; text:f.c"></span></dd></div>
-          <div data-static class="rec-row" data-b="class:f.cls"><dt class="label" data-b="text:f.label">Cost</dt><dd><span data-b="text:f.a">USD 1.84</span><span class="faint" data-b="class:f.bc; text:f.b">412k tokens</span><span class="faint" data-b="class:f.bc; text:f.c">11m 40s</span></dd></div>
-        </dl>
-      </div>
-      <p class="caption">Both approvals stood on the merged commit: the code host dismisses an approval when a later push arrives. Recording each approval with its commit arrives in the pilot release. A specimen: the identities and figures are illustrative.</p>
-      <div class="js-only" style="display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 1px solid var(--ink)">
-        <p class="label">The record answers</p>
-        <p class="h2" data-b="text:askQ">Did a person approve and merge this change?</p>
-        <p class="body muted" data-b="text:askA">Yes. nord-api-manager, an agent, reviewed it and approved as one of two at 13:58 UTC. k.vale, a person, approved at 14:06 UTC and merged at 14:09 UTC. The code host requires the approval of a person on every merge, and only people can merge.</p>
-        <a data-if="askSec" class="lnk small" href="#limits" style="align-self: flex-start" hidden>The limits: what an agent holds, and for how long</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="sec wrap" id="measured">
-  <div class="rail">
-    <p class="label" style="padding-top: 12px">Measured</p>
-    <h2 class="h1">Proven on paid client delivery.</h2>
-  </div>
-  <div class="rail" style="margin-top: 64px">
-    <span></span>
-    <div style="display: flex; flex-direction: column; gap: 16px">
-      <div class="g2" style="column-gap: 32px; row-gap: 32px">
-        <div class="c-col"><p class="h1">3,000+</p><p class="small muted">pull requests merged on one client project in two months, written and reviewed by agents and merged by people.</p></div>
-        <div class="c-col"><p class="h1">Below</p><p class="small muted">the human baseline: rework per pull request and defects found after merge, against a comparable earlier project measured before agents.</p></div>
-      </div>
-      <p class="caption">As of 30 November 2026. The client has approved the figures.</p>
-      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--ink)">
-        <span class="status"><i></i>Closed alpha</span>
-        <p class="small">Sveit is in a closed, internal alpha. It runs on the studio's own paid client projects. No outside team runs it yet.</p>
-        <p class="small">The method has run on paid client work since June 2026. The product has run on it since November 2026.</p>
-        <p class="small muted">What runs today: named identities with standing owners, an author kept apart from its approver and a person's merge, the controls below the model in container mode, a record with cost, and the path from a ticket to a reviewed pull request.</p>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule)">
-        <p class="label">The method's scale, October 2026</p>
-        <div class="g3" style="column-gap: 32px; row-gap: 24px">
-          <div style="display: flex; flex-direction: column; gap: 8px"><p class="h2">4+</p><p class="small muted">client projects the method has run on since June 2026.</p></div>
-          <div style="display: flex; flex-direction: column; gap: 8px"><p class="h2">4 to 6</p><p class="small muted">lanes, each with a standing owner who holds its design.</p></div>
-          <div style="display: flex; flex-direction: column; gap: 8px"><p class="h2">10 to 18</p><p class="small muted">agent identities, each its own app on the code host and its own user in the tracker.</p></div>
-        </div>
-        <p class="caption">Counts as of October 2026, on the studio's own client work. They describe the method before the product, when a lane did not always carry all three roles. They are not part of the client-approved result.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="sec wrap" id="contact">
   <div class="rail">
     <p class="label" style="padding-top: 12px">Contact</p>
@@ -720,12 +740,12 @@
     </div>
     <nav class="ft-nav" aria-label="On this page">
       <p class="label" style="margin-bottom: 12px">On this page</p>
-      <a class="ft-l" href="#problem">The problem</a>
-      <a class="ft-l" href="#troop">The troop</a>
-      <a class="ft-l" href="#work">The work</a>
-      <a class="ft-l" href="#controls">The controls</a>
       <a class="ft-l" href="#record">The record</a>
       <a class="ft-l" href="#measured">Measured</a>
+      <a class="ft-l" href="#work">The work</a>
+      <a class="ft-l" href="#problem">The problem</a>
+      <a class="ft-l" href="#controls">The controls</a>
+      <a class="ft-l" href="#troop">The troop</a>
     </nav>
     <div style="display: flex; flex-direction: column">
       <p class="label" style="margin-bottom: 12px">Contact</p>
@@ -740,9 +760,9 @@
   </div>
 </footer>
 
-<script src="js/specimen.js?v=20261211-d1" defer></script>
-<script src="js/worlds.js?v=20261211-d1" defer></script>
-<script src="js/hero.js?v=20261211-d1" defer></script>
-<script src="js/blocks.js?v=20261211-d1" defer></script>
+<script src="js/specimen.js?v=20261211-e1" defer></script>
+<script src="js/worlds.js?v=20261211-e1" defer></script>
+<script src="js/hero.js?v=20261211-e1" defer></script>
+<script src="js/blocks.js?v=20261211-e1" defer></script>
 </body>
 </html>

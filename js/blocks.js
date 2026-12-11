@@ -11,6 +11,19 @@
   if (!root || !SP) return;
 
   var schedule = function () {};
+
+  /* each reader of the record has its own fragment: #record-client, #record-lead, #record-security, #record-auditor.
+     Without scripts the static answers carry these ids. With scripts the page reads the fragment, selects that
+     reader and scrolls to the record; picking a reader rewrites the fragment in place, without a jump. */
+  var READERS = ['client', 'lead', 'security', 'auditor'];
+  function hashReader() {
+    var m = /^#record-([a-z]+)$/.exec(location.hash || '');
+    return m && READERS.indexOf(m[1]) >= 0 ? m[1] : null;
+  }
+  function readerHash(k) {
+    try { history.replaceState(history.state, '', location.pathname + location.search + '#record-' + k); } catch (e) {}
+  }
+  var startReader = hashReader();
   function Base() { this.props = {}; this.state = {}; }
   Base.prototype.setState = function (patch) {
     this.state = Object.assign({}, this.state, patch);
@@ -40,7 +53,12 @@ class Component extends Base {
     return { id: id, sec: sec, who: who, act: act, ticket: ticket, refs: refs, extra: extra || [] };
   }
   seed() {
-    if (!this.seedRows) this.seedRows = SP.seed.slice().reverse().map((r, i) => this.row('s' + i, -r[0], r[1], r[2], r[3], r[4], r[6]));
+    if (!this.seedRows) {
+      /* the controls open on one rule: its refusal is the newest row of the ledger, and the selected one */
+      const push = this.rule('push');
+      this.seedRows = [this.row('p0', -2, push.who, 'policy_block', 'NRD-147', push.refs, push.extra)]
+        .concat(SP.seed.slice().reverse().map((r, i) => this.row('s' + i, -r[0], r[1], r[2], r[3], r[4], r[6])));
+    }
     return this.seedRows;
   }
   baseVals() {
@@ -81,13 +99,14 @@ class Component extends Base {
     const askers = Object.keys(ASK).map((k) => ({
       who: ASK[k][0], q: ASK[k][1], on: k === s.asker,
       cls: 'opt' + (k === s.asker ? ' on' : ''),
-      pick: () => this.setState({ asker: k })
+      pick: () => { this.setState({ asker: k }); readerHash(k); }
     }));
     const askFields = SP.record.map((f) => ({ label: f.label, a: f.a, b: f.b, c: f.c, bc: bc(f), cls: 'rec-row' + (f.pilot ? ' dim' : cur[3].indexOf(f.key) >= 0 ? ' ok' : '') }));
 
     /* the ledger: a chosen row is kept as the row itself, so it stays chosen while rows arrive and after it scrolls out */
     const rows = s.rows || this.seed();
-    const sel = s.selRow || rows[0];
+    /* until a row is picked, the refused push to main stays selected */
+    const sel = s.selRow || this.seed()[0];
     const tone = { merge: 'green', approval: 'green', review_posted: 'green', pr_opened: 'green', pr_ready: 'green', policy_block: 'oxide' };
     const word = { merge: ['merged', 'green'], approval: ['approved', 'green'], review_posted: ['posted', 'green'], pr_opened: ['pr open', ''], pr_ready: ['ready', 'green'], policy_block: ['blocked', 'oxide'], commit: ['running', ''], dispatch: ['queued', 'muted'] };
     const sw = word[sel.act] || (sel.refs.indexOf('passed') === 0 ? ['passed', 'green'] : ['running', '']);
@@ -120,7 +139,10 @@ class Component extends Base {
       askQ: cur[1],
       askA: cur[2],
       askSec: s.asker === 'security',
-      tries: this.rules().map((r) => ({ label: r.label, pick: () => this.attempt(r.id) })),
+      linkWord: s.linkCopied ? 'Copied' : 'Copy link',
+      copyLink: () => this.copy('linkCopied', location.href.split('#')[0] + '#record-' + (ASK[s.asker] ? s.asker : 'client')),
+      tryPush: () => this.attempt('push'),
+      tries: this.rules().slice(1).map((r) => ({ label: r.label, pick: () => this.attempt(r.id) })),
       ledger: ledger,
       selTitle: sel.ticket,
       selStatus: sw[0],
@@ -188,17 +210,19 @@ class Component extends Base {
     ];
   }
   rule(id) { return this.rules().filter((r) => r.id === id)[0]; }
-  copy(key) {
+  copy(key, text) {
     const k = key || 'copied';
     this.cps = this.cps || {};
     const done = () => { this.setState({ [k]: true }); clearTimeout(this.cps[k]); this.cps[k] = setTimeout(() => this.setState({ [k]: false }), 2000); };
-    try { navigator.clipboard.writeText('hello@sveit.org').then(done, () => {}); } catch (e) {}
+    try { navigator.clipboard.writeText(text || 'hello@sveit.org').then(done, () => {}); } catch (e) {}
   }
 
   /* ---------- troop and product in every block ---------- */
   extDefaults() {
-    return { playing: false, sv: false, svAuto: true, risk: 'a', act: 0, sub: 0, prev: 0, wplay: true, copied: false, ftCopied: false,
-      prefix: 'nord', lanes: { api: 2, web: 1, data: 0, infra: 0 }, mode: 'container', node: 'agent', tok: false, blk: null, say: '' };
+    /* the controls open on one rule, push to main, refused by the code host; it stays until another part or rule is picked */
+    return { playing: false, sv: false, svAuto: true, risk: 'a', act: 0, sub: 0, prev: 0, wplay: true, copied: false, ftCopied: false, linkCopied: false,
+      asker: startReader || 'client',
+      prefix: 'nord', lanes: { api: 2, web: 1, data: 0, infra: 0 }, mode: 'container', node: 'host', tok: false, blk: { kind: 'push', node: 'host' }, say: '' };
   }
   optMount(still) {
     if (still) { this.setState({ sv: true, svAuto: false, wplay: false, act: 5, sub: 6 }); return; }
@@ -323,7 +347,7 @@ class Component extends Base {
         cls: 'dcard' + (no ? ' no' : s.tok && k === 'finish' ? ' tok' : s.node === k ? ' on' : ''),
         on: s.node === k,
         tag: no ? 'blocked' : s.tok && TOK[k] ? TOK[k] : '',
-        pick: () => this.setState({ node: k, say: NODE[k][0] + '. ' + NODE[k][1] })
+        pick: () => { clearTimeout(this.bt); this.setState({ node: k, blk: null, say: NODE[k][0] + '. ' + NODE[k][1] }); }
       };
     });
     const bd = blk ? this.rule(blk.kind) : null;
@@ -538,6 +562,21 @@ class Component extends Base {
   /* parts that only act with scripts stay visible without them, out of the tab order (tabindex="-1", marked
      data-js-focus); now that they act, they take focus as any button does */
   Array.prototype.forEach.call(document.querySelectorAll('[data-js-focus][tabindex="-1"]'), function (el) { el.removeAttribute('tabindex'); });
+  /* land on the record; once fonts and images settle, land again only if the reader has not moved since */
+  var landedAt = null;
+  function land() { var rec = document.getElementById('record'); if (rec) { rec.scrollIntoView(); landedAt = window.scrollY; } }
+  function settle() { if (hashReader() && landedAt !== null && Math.abs(window.scrollY - landedAt) < 2) land(); }
+  if (startReader) {
+    land();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle);
+    window.addEventListener('load', settle);
+  }
+  window.addEventListener('hashchange', function () {
+    var k = hashReader();
+    if (!k) return;
+    comp.setState({ asker: k });
+    land();
+  });
   skin();
   document.addEventListener('sveit:world', skin);
   comp.componentDidMount();
