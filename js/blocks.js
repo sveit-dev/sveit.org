@@ -401,7 +401,11 @@ class Component extends Base {
        <template data-for="list" data-as="item">  one copy of the template's element per item of the list. The default
          rows sit right after the template, each marked data-static; the binder adopts them as the first items,
          so the first render changes nothing on screen, then adds or removes copies as the list changes.
-     A path is read from the values of renderVals(), or from the item of the loop it sits in (item.field). */
+     A path is read from the values of renderVals(), or from the item of the loop it sits in (item.field).
+     The default in index.html is the complete state, the one a reader without scripts gets: every block at rest,
+     the work floor at the merge with its record complete, the problem on Accountability without Sveit. Once
+     scripts run, two blocks start their animation from another step: the work floor at intake, and under reduced
+     motion the problem on "with Sveit". Everything else reads at first paint exactly as the default. */
   function Group(locals) { this.locals = locals || {}; this.binds = []; this.loops = []; }
 
   function scan(node, group) {
@@ -531,6 +535,9 @@ class Component extends Base {
   function render() { pending = false; apply(top, comp.renderVals()); follow(); }
   schedule = function () { if (!pending) { pending = true; (window.requestAnimationFrame || setTimeout)(render); } };
   render();
+  /* parts that only act with scripts stay visible without them, out of the tab order (tabindex="-1", marked
+     data-js-focus); now that they act, they take focus as any button does */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-js-focus][tabindex="-1"]'), function (el) { el.removeAttribute('tabindex'); });
   skin();
   document.addEventListener('sveit:world', skin);
   comp.componentDidMount();
