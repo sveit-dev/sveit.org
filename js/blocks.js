@@ -112,14 +112,6 @@ class Component extends Base {
     const word = { merge: ['merged', 'green'], approval: ['approved', 'green'], review_posted: ['posted', 'green'], pr_opened: ['pr open', ''], pr_ready: ['ready', 'green'], policy_block: ['blocked', 'oxide'], commit: ['running', ''], dispatch: ['queued', 'muted'] };
     const sw = word[sel.act] || (sel.refs.indexOf('passed') === 0 ? ['passed', 'green'] : ['running', '']);
     const role = (who) => (who === O ? 'lane owner' : who === 'sveit' ? 'platform' : 'owner ' + O);
-    const ledger = rows.map((r) => ({
-      time: R.fmt(r.sec), who: r.who, act: r.act, ticket: r.ticket, refs: r.refs,
-      cls: 'lrow' + (r.id === sel.id ? ' on' : ''),
-      on: r.id === sel.id,
-      name: R.fmt(r.sec) + ' ' + r.act + ', ' + r.ticket + ': open the event',
-      actCls: 'act ' + (tone[r.act] || ''),
-      pick: (e) => { this.hold(e); this.setState({ selRow: r, eLow: true }); }
-    }));
     const own = sel.ticket === SP.ticket ? SP.when(sel.who, sel.act) : null;
     const selFields = [
       { label: 'Event', a: sel.act, b: '', cls: 'rec-row' },
@@ -129,6 +121,19 @@ class Component extends Base {
       .concat([{ label: 'Replay', a: R.fmt(sel.sec), b: 'replay time, not a record date', cls: 'rec-row' }])
       .concat(own ? [{ label: 'Recorded', a: own, b: 'the specimen\'s own time', cls: 'rec-row' }] : []);
 
+    const ledger = rows.map((r) => ({
+      time: R.fmt(r.sec), who: r.who, act: r.act, ticket: r.ticket, refs: r.refs,
+      cls: 'lrow' + (r.id === sel.id ? ' on' : ''),
+      on: r.id === sel.id,
+      id: r.id,
+      name: R.fmt(r.sec) + ' ' + r.act + ', ' + r.ticket + ': show the detail',
+      /* on a phone, a row picked in the ledger shows its detail inside the row, under the event */
+      inl: !!s.eLow && r.id === sel.id,
+      x: s.eLow && r.id === sel.id ? selFields : [],
+      actCls: 'act ' + (tone[r.act] || ''),
+      pick: (e) => { this.hold(e); this.setState({ selRow: r, eLow: true }); }
+    }));
+    const selIn = rows.some((r) => r.id === sel.id);
     return {
       theme: theme,
       themeLabel: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
@@ -151,7 +156,8 @@ class Component extends Base {
       selTitle: sel.ticket,
       selStatus: sw[0],
       selStatusCls: 'status ' + sw[1],
-      selFields: selFields
+      selFields: selFields,
+      selIn: selIn
     };
   }
 
@@ -401,7 +407,7 @@ class Component extends Base {
       wkToggle: () => this.setState({ wplay: !s.wplay }),
 
       dg: dg,
-      ctlCls: 'band wrap' + (s.dAt && s.dAt !== 'rule' ? ' d-' + s.dAt : '') + (s.eLow ? ' e-low' : ''),
+      ctlCls: 'band wrap' + (s.dAt && s.dAt !== 'rule' ? ' d-' + s.dAt : '') + (s.eLow ? ' e-low' + (v.selIn ? ' e-row' : '') : ''),
       say: s.say || '',
       dName: blk ? bd.title : s.tok ? 'Where a repository token exists' : NODE[s.node][0],
       dText: blk ? bd.why + ' The refusal is in the ledger below.'
@@ -572,7 +578,13 @@ class Component extends Base {
   var pending = false;
   function render() {
     pending = false;
+    /* a focused ledger row keeps its event: the rows are reused as events arrive, so focus moves with the event */
+    var fe = document.activeElement, fev = fe && fe.classList && fe.classList.contains('lbtn') ? fe.getAttribute('data-ev') : null;
     apply(top, comp.renderVals());
+    if (fev && fe.getAttribute('data-ev') !== fev) {
+      var to = root.querySelector('#controls .lbtn[data-ev="' + fev + '"]');
+      if (to) to.focus({ preventScroll: true });
+    }
     follow();
     var k = comp.keep;
     comp.keep = null;

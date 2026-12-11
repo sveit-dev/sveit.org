@@ -715,6 +715,8 @@ html:not(.js) .lrow.on:hover td{background:var(--green-tint)}
 /* ---------- the heavy blocks on phones ---------- */
 /* the work floor: the stage the ticket is at, shown on phones beside the pause control */
 .wk-at{display:none}
+/* the ledger row's own detail shows on phones only */
+.lx{display:none}
 /* the builder: the identity table needs its width on wide screens only; the lanes say why the last one stays */
 .tro-ids .tb{min-width:420px}
 .ln-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
@@ -735,7 +737,9 @@ html:not(.js) .lrow.on:hover td{background:var(--green-tint)}
      come first; a picked part shows its detail right under it; the full ledger comes last */
   #controls{display:flex;flex-direction:column;gap:12px;overflow-anchor:none}
   #controls>.scroll,#controls .dg,#controls>.split{display:contents}
-  #controls .dg>svg{display:none}
+  /* the arrows leave the picture but keep their names for screen readers */
+  #controls{position:relative}
+  #controls .dg>svg{position:absolute !important;left:0 !important;top:0 !important;width:1px !important;height:1px !important;margin:-1px;overflow:hidden !important;clip-path:inset(50%)}
   #controls .tries{order:1;margin:32px 0 4px !important}
   #controls button.dcard{position:relative;left:auto !important;top:auto !important;width:auto !important;height:auto !important;min-height:48px;flex-direction:row !important;justify-content:flex-start;align-items:center;gap:12px !important;padding:10px 12px;text-align:left}
   #controls .dcard>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;flex:1 1 auto;min-width:0}
@@ -767,7 +771,13 @@ html:not(.js) .lrow.on:hover td{background:var(--green-tint)}
   #controls.d-host #dg-detail{order:81}
   #controls.d-person #dg-detail{order:91}
   #controls.d-ledger #dg-detail{order:101}
-  #controls.e-low .lsel{order:105}
+  /* a row picked in the ledger shows its detail inside the row; if that event leaves the list, the entry panel
+     takes over after the ledger, so nothing above the reader moves */
+  #controls.e-low .lsel{order:115}
+  #controls.e-low.e-row .lsel{display:none}
+  #controls.e-low.e-row .lx{display:block}
+  .lx dl{margin-top:8px;background:var(--surface);border:1px solid var(--rule)}
+  .lx .rec-row{padding:8px 12px;font-size:13px}
   #controls .lwrap{order:110;overflow:visible}
   #controls>p.caption{order:120}
   /* without scripts there are no rule buttons: the refusal sits under the part that refused it */
