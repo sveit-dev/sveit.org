@@ -67,9 +67,10 @@ window.SVEIT_SPECIMEN = (function () {
     [142, ids.dev, 'policy_block', 'NRD-141', 'push check · deploy/api.yaml', 't-oxide', [['Refused by', 'push check', 'before the push'], ['Reason', 'protected path', 'the push was refused']]],
     [97, ids.dev, 'commit', S.ticket, S.head, ''],
     [61, ids.qa, 'review_posted', S.ticket, 'verification · no findings', 't-green'],
-    [38, ids.manager, 'approval', S.ticket, S.pr + ' · one of two', 't-green'],
-    [14, owner, 'approval', S.ticket, S.pr + ' · a person', 't-green']
+    [38, ids.manager, 'approval', S.ticket, S.pr + ' · one of two', 't-green']
   ];
+  /* the person's approval of NRD-144 comes first in the replay, before its merge */
+  S.firstApproval = [owner, 'approval', S.ticket, S.pr + ' · a person', 't-green'];
 
   /* the replay clock: seconds from the start of the replay, shown as +m:ss */
   var start = Date.now();

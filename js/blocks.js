@@ -39,7 +39,8 @@ class Component extends Base {
     return { id: id, sec: sec, who: who, act: act, ticket: ticket, refs: refs, extra: extra || [] };
   }
   seed() {
-    return SP.seed.slice().reverse().map((r, i) => this.row('s' + i, -r[0], r[1], r[2], r[3], r[4], r[6]));
+    if (!this.seedRows) this.seedRows = SP.seed.slice().reverse().map((r, i) => this.row('s' + i, -r[0], r[1], r[2], r[3], r[4], r[6]));
+    return this.seedRows;
   }
   baseVals() {
     const s = this.S();
@@ -69,7 +70,7 @@ class Component extends Base {
         SP.ticket + ', written by ' + D + ', whose standing owner is ' + O + '. It cost ' + SP.cost + '.',
         ['ticket', 'identity', 'cost']],
       security: ['The security reviewer', 'Who held the token and what could it reach?',
-        'The record names the identity, ' + D + ', and the checks: the scan and the push check ran outside the agent and passed. Token scope is policy, the same for every job. The agent phase holds no repository token. Prepare and finish each get a token for this one repository that lives at most an hour. The record does not list tokens or connections. The egress proxy logs every connection with its host and size.',
+        'The record names the identity, ' + D + ', and the checks: the scan and the push check ran outside the agent and passed. Token scope is policy, the same for every job. The agent phase holds no repository token. Prepare and finish each get a token for this one repository that lives at most an hour. This change ran in container mode, where the agent phase can connect only through the egress proxy, to listed hosts on port 443: the model vendor and the role\'s allowlist. The record does not list tokens or connections. The egress proxy logs every connection with its host and size.',
         ['identity', 'checks']],
       auditor: ['The auditor or supervisor', 'Who requested it, who approved it, what was tested?',
         'The record names ticket ' + SP.ticket + ', where the request was made. A requester field arrives in the pilot release. Approved by ' + M + ', an agent, as one of two, and by ' + O + ', a person. Tested: the secret scan, the push check and 14 required checks.',
@@ -92,7 +93,7 @@ class Component extends Base {
     const role = (who) => (who === O ? 'lane owner' : who === 'sveit' ? 'platform' : 'owner ' + O);
     const ledger = rows.map((r) => ({
       time: R.fmt(r.sec), who: r.who, act: r.act, ticket: r.ticket, refs: r.refs,
-      cls: 'lrow' + (r === sel ? ' on' : ''),
+      cls: 'lrow' + (r.id === sel.id ? ' on' : ''),
       actCls: 'act ' + (tone[r.act] || ''),
       pick: () => this.setState({ selRow: r })
     }));
@@ -117,6 +118,7 @@ class Component extends Base {
       askFields: askFields,
       askQ: cur[1],
       askA: cur[2],
+      askSec: s.asker === 'security',
       tries: this.rules().map((r) => ({ label: r.label, pick: () => this.attempt(r.id) })),
       ledger: ledger,
       selTitle: sel.ticket,
@@ -346,8 +348,8 @@ class Component extends Base {
       risks: Object.keys(RISK).map((k) => ({ name: RISK[k][0], on: k === s.risk, cls: 'tab' + (k === s.risk ? ' on' : ''), pick: () => this.setState({ risk: k, svAuto: false }) })),
       riskName: RISK[s.risk][0], riskLine: RISK[s.risk][sv ? 2 : 1], riskMode: sv ? 'With Sveit' : 'Without Sveit', pbCap: pbCap,
       scA: stageCls('a'), scQ: stageCls('q'), scR: stageCls('r'), scS: stageCls('s'),
-      prRows: ROWS.map((r) => ({ label: r[0], a: r[sv ? 4 : 2], b: r[sv ? 5 : 3], cls: 'rec-row' + (r[1] === s.risk ? (sv ? ' ok' : ' no') : '') })),
-      prSt: sv ? 'merged' : 'review', prStCls: 'status ' + (sv ? 'green' : 'ochre'),
+      prRows: ROWS.map((r) => ({ label: r[0], a: r[sv ? 4 : 2], b: r[sv ? 5 : 3], cls: 'rec-row' + (r[1] === s.risk ? (sv ? ' ok' : ' gap') : '') })),
+      prSt: sv ? 'merged' : 'review', prStCls: 'status ' + (sv ? 'green' : 'plain'),
 
       prefix: s.prefix,
       setPrefix: (e) => this.setState({ prefix: String(e.target.value || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) }),

@@ -122,7 +122,7 @@
   function cycle(n) {
     var T = function (k) { return 'NRD-' + (n + k); };
     return [
-      [0.2, camTo(86, 1500)],
+      [0.2, function () { camTo(86, 1500)(); if (n === N0 && SP && SP.firstApproval) ev.apply(null, SP.firstApproval); }],
       [3.0, function () { setFlags({ lamp: 'green', door: true }); setPin(pr(n) + ' · ' + T(0), 'green', 'merged by k.vale'); setWaiting(0); ev('k.vale', 'merge', T(0), pr(n), 't-green'); }],
       [5.5, function () { setFlags({ door: false, lamp: 'off' }); setPin(''); }],
       [6.0, function () { setFlags({ rig: false }); setFig('qa', F(DOOR, 'walk', T(1), '', '3000ms')); }],

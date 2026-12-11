@@ -596,7 +596,9 @@ a[href],button:not(:disabled),label,summary,select,.page button:not(:disabled),.
 #work .scrub.on b{transition-duration:600ms}
 
 /* tinted record rows: the second line keeps the muted ink, so it reads on the tint */
-.rec-row.ok .faint,.rec-row.no .faint{color:var(--ink-muted)}
+.rec-row.ok .faint,.rec-row.no .faint,.rec-row.gap .faint{color:var(--ink-muted)}
+/* an absent field where nothing was refused: neutral, not oxide */
+.rec-row.gap{background:var(--surface-sunken)}
 
 /* the six stages of the work floor */
 .scrubs{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:12px}
