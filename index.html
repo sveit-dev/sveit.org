@@ -13,7 +13,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/FragmentMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/FamiljenGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=20261211-b2">
+<link rel="stylesheet" href="css/site.css?v=20261211-c1">
 <script>(function(){try{var t=localStorage.getItem('sveit-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 </head>
 <body>
@@ -215,11 +215,10 @@
     <span></span>
     <div style="display: flex; flex-direction: column; gap: 16px">
       <div class="g3" style="column-gap: 32px; row-gap: 32px">
-        <div class="c-col"><p class="h1">40%</p><p class="small muted">of GitHub pull requests were started by agents in September 2026, up from 17% in March.</p></div>
-        <div class="c-col"><p class="h1">+56.1%</p><p class="small muted">longer review time to merge at firms that adopted agents, while the pull requests they merged rose by 26.0%.</p></div>
-        <div class="c-col"><p class="h1">3.2%</p><p class="small muted">of public commits written with one coding agent leaked a secret, against a baseline of 1.5%.</p></div>
+        <div class="c-col"><p class="h1">40%+</p><p class="small muted">More than 40% of pull requests on GitHub started with an agent's first draft by September 2026, up from 17% in March.</p><a class="lnk data" href="https://blog.github.com/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/" style="align-self: flex-start">GitHub Octoverse, 28 October 2026 →</a></div>
+        <div class="c-col"><p class="h1">+56.1%</p><p class="small muted">in the average time from review submission to merge at 655 firms after they adopted AI agents, while merged pull requests per worker-month rose 26.0%.</p><a class="lnk data" href="https://fion.ac/jellyfish.pdf" style="align-self: flex-start">Chen and Stratton, Harvard, version of 19 November 2026 →</a></div>
+        <div class="c-col"><p class="h1">3.2%</p><p class="small muted">secret-leak rate in commits assisted by one coding agent, against a 1.5% baseline across all public GitHub commits.</p><a class="lnk data" href="https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/" style="align-self: flex-start">GitGuardian, 17 March 2026, on 2025 data →</a></div>
       </div>
-      <p class="caption">GitHub Octoverse, 28 October 2026. Chen and Stratton, Harvard, 655 firms, version of 19 November 2026. GitGuardian, 17 March 2026, on 2025 data.</p>
     </div>
   </div>
 </section>
@@ -537,18 +536,26 @@
   <div class="rail" style="margin-top: 64px">
     <span></span>
     <div style="display: flex; flex-direction: column; gap: 16px">
-      <div class="g3" style="column-gap: 32px; row-gap: 32px">
-        <div class="c-col"><p class="h1" ref="{{refCnt}}">{{cntText}}</p><p class="small muted">pull requests merged on one client project in two months. Agent-authored, agent-reviewed, merged by people.</p></div>
+      <div class="g2" style="column-gap: 32px; row-gap: 32px">
+        <div class="c-col"><p class="h1">3,000+</p><p class="small muted">pull requests merged on one client project in two months, written and reviewed by agents and merged by people, with rework and defects after merge below the human baseline.</p></div>
         <div class="c-col"><p class="h1">Below</p><p class="small muted">the human baseline: rework per pull request and defects found after merge, against a comparable earlier project measured before agents.</p></div>
-        <div class="c-col"><p class="h1">June 2026</p><p class="small muted">The method has run on paid client work since June 2026, and the product since November.</p></div>
       </div>
       <p class="caption">As of 30 November 2026. The client has approved the figures.</p>
-      <div class="g3" style="column-gap: 32px; row-gap: 32px; margin-top: 32px">
-        <div class="c-col"><p class="h1">4+</p><p class="small muted">client projects the method has run on since June 2026.</p></div>
-        <div class="c-col"><p class="h1">4 to 6</p><p class="small muted">lanes, each with a standing owner who holds its design.</p></div>
-        <div class="c-col"><p class="h1">10 to 18</p><p class="small muted">agent identities, each its own app on the code host and its own user in the tracker.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--ink)">
+        <span class="status"><i></i>Closed alpha</span>
+        <p class="small">Sveit is in a closed, internal alpha. It runs on the studio's own paid client projects. No outside team runs it yet.</p>
+        <p class="small">The method has run on paid client work since June 2026. The product has run on it since November 2026.</p>
+        <p class="small muted">What runs today: named identities with standing owners, an author kept apart from its approver and a person's merge, the controls below the model in container mode, a record with cost, and the path from a ticket to a reviewed pull request.</p>
       </div>
-      <p class="caption">Counts as of October 2026.</p>
+      <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule)">
+        <p class="label">The method's scale, October 2026</p>
+        <div class="g3" style="column-gap: 32px; row-gap: 24px">
+          <div style="display: flex; flex-direction: column; gap: 8px"><p class="h2">4+</p><p class="small muted">client projects the method has run on since June 2026.</p></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><p class="h2">4 to 6</p><p class="small muted">lanes, each with a standing owner who holds its design.</p></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><p class="h2">10 to 18</p><p class="small muted">agent identities, each its own app on the code host and its own user in the tracker.</p></div>
+        </div>
+        <p class="caption">Counts as of October 2026, on the studio's own client work. They describe the method before the product, when a lane did not always carry all three roles. They are not part of the client-approved result.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -560,6 +567,7 @@
       <div style="display: flex; flex-direction: column; gap: 24px; align-items: flex-start">
         <h2 class="h1">Agents do the work. People own it.</h2>
         <p class="body muted">Today Sveit takes a ticket to a reviewed pull request on GitHub and Linear, on the customer's own infrastructure, with any vendor's agent.</p>
+        <p class="small muted"><span class="status" style="margin-right: 4px"><i></i>Closed alpha</span> No outside team runs it yet.</p>
         <a class="btn btn-lg" href="mailto:hello@sveit.org?subject=Pilot%20conversation" style="margin-top: 8px">Request a pilot conversation</a>
         <p class="caption">A first conversation takes 30 minutes.</p>
       </div>
@@ -602,9 +610,9 @@
   </div>
 </footer>
 
-<script src="js/specimen.js?v=20261211-b2" defer></script>
-<script src="js/worlds.js?v=20261211-b2" defer></script>
-<script src="js/hero.js?v=20261211-b2" defer></script>
-<script src="js/blocks.js?v=20261211-b2" defer></script>
+<script src="js/specimen.js?v=20261211-c1" defer></script>
+<script src="js/worlds.js?v=20261211-c1" defer></script>
+<script src="js/hero.js?v=20261211-c1" defer></script>
+<script src="js/blocks.js?v=20261211-c1" defer></script>
 </body>
 </html>

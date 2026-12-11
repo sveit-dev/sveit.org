@@ -196,7 +196,7 @@ class Component extends Base {
 
   /* ---------- troop and product in every block ---------- */
   extDefaults() {
-    return { playing: false, sv: false, svAuto: true, risk: 'a', act: 0, sub: 0, prev: 0, wplay: true, cnt: null, copied: false, ftCopied: false,
+    return { playing: false, sv: false, svAuto: true, risk: 'a', act: 0, sub: 0, prev: 0, wplay: true, copied: false, ftCopied: false,
       prefix: 'nord', lanes: { api: 2, web: 1, data: 0, infra: 0 }, mode: 'container', node: 'agent', tok: false, blk: null, say: '' };
   }
   optMount(still) {
@@ -216,20 +216,8 @@ class Component extends Base {
       }
       this.setState(next);
     }, 600);
-    if (typeof IntersectionObserver === 'undefined' || !this.cntEl) return;
-    this.io = new IntersectionObserver((es) => {
-      if (this.counted || !es.some((e) => e.isIntersecting)) return;
-      this.counted = true;
-      let n = 0;
-      this.cu = setInterval(() => {
-        n++;
-        if (n >= 45) { clearInterval(this.cu); this.setState({ cnt: null }); }
-        else this.setState({ cnt: Math.round(3000 * (1 - Math.pow(1 - n / 45, 3))) });
-      }, 40);
-    }, { threshold: 0.4 });
-    this.io.observe(this.cntEl);
   }
-  optUnmount() { clearInterval(this.wk); clearInterval(this.cu); Object.keys(this.cps || {}).forEach((k) => clearTimeout(this.cps[k])); clearTimeout(this.bt); if (this.io) this.io.disconnect(); }
+  optUnmount() { clearInterval(this.wk); Object.keys(this.cps || {}).forEach((k) => clearTimeout(this.cps[k])); clearTimeout(this.bt); }
   attempt(kind) {
     const r = this.rule(kind);
     const row = this.buf ? this.ev(r.who, 'policy_block', 'NRD-147', r.refs, r.extra) : null;
@@ -382,8 +370,6 @@ class Component extends Base {
       tokCls: 'blk' + (s.tok ? ' on' : ''), tokOn: !!s.tok,
       tokToggle: () => this.setState({ tok: !s.tok, blk: null, say: !s.tok ? 'Where a repository token exists. The agent phase holds none and the scan phase is refused one. The push in the finish phase uses a short-lived token that the agent never holds.' : NODE[s.node][0] + '. ' + NODE[s.node][1] }),
 
-      refCnt: this.holdCnt || (this.holdCnt = (el) => { if (el) this.cntEl = el; }),
-      cntText: s.cnt == null ? '3,000+' : s.cnt.toLocaleString('en-US'),
       copyWord: s.copied ? 'Copied' : 'Copy address',
       copyAddr: () => this.copy('copied'),
       ftCopyWord: s.ftCopied ? 'Copied' : 'Copy address',
