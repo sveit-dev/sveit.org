@@ -837,13 +837,24 @@ details.q>summary:focus-visible,details.acc>summary:focus-visible{outline:2px so
 .acc-t td:empty{padding:0}
 @media (max-width:799px){.acc-t td:empty{display:none}}
 @media (max-width:999px){details.q>p{padding-top:8px}}
+/* from 601 px: the explanation sits beside its question from 1000 px, as before. Where the disclosures cannot be
+   shown open (a browser without ::details-content, scripts off), each summary keeps a + or a minus so it reads as
+   the control it is; where they are shown open, the summary is a plain line that takes no pointer */
+@media (min-width:1000px){
+  .a-risk>details.q{grid-column:2 / 4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}
+}
+@media (min-width:601px){
+  details.q>summary::after,details.acc>summary::after{content:" +" / "";font-family:var(--mono);color:var(--ink)}
+  details.q[open]>summary::after,details.acc[open]>summary::after{content:" \2212" / ""}
+  details.q>summary,details.acc>summary{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  .js details.q>summary,.js details.acc>summary{pointer-events:none;cursor:default;text-decoration:none}
+  .js details.q>summary::after,.js details.acc>summary::after{content:none}
+}
 @supports selector(::details-content){
   @media (min-width:601px){
     details.q::details-content,details.acc::details-content{content-visibility:visible;display:block}
-    details.q>summary,details.acc>summary{pointer-events:none}
-  }
-  @media (min-width:1000px){
-    .a-risk>details.q{grid-column:2 / 4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}
+    details.q>summary,details.acc>summary{pointer-events:none;cursor:default;text-decoration:none}
+    details.q>summary::after,details.acc>summary::after{content:none}
   }
   /* the link to #access shows the table even where a browser does not open the disclosure for a fragment */
   details.acc:has(#access:target)::details-content{content-visibility:visible;display:block}
