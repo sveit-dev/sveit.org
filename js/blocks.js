@@ -99,19 +99,21 @@ class Component extends Base {
     });
     const RS = p < 10 ? ['queued', 'muted'] : p < 34 ? ['running', ''] : p < 40 ? ['pr open', ''] : p < 44 ? ['review', ''] : p < 53 ? ['waits on ' + O, 'ochre'] : ['merged', 'green'];
 
-    /* the four askers: each answer claims only what today's record holds */
+    /* the four askers: each answer claims only what today's record holds, and says where each fact comes from:
+       today's record, the rules Sveit sets on the code host, Sveit's token policy, the egress log, the tracker, or the
+       pilot release */
     const ASK = {
       client: ['The client, by contract', 'Did a person approve and merge this change?',
-        'Yes. ' + M + ', an agent, reviewed it and approved as one of two at 13:58 UTC. ' + O + ', a person, approved at 14:06 UTC and merged at 14:09 UTC. The code host requires the approval of a person on every merge, and only people can merge.',
+        'Yes, says today\'s record: ' + M + ', an agent, approved as one of two at 13:58 UTC. ' + O + ', a person, approved at 14:06 UTC and merged at 14:09 UTC. The rules Sveit sets on the code host require a person\'s approval and let only people merge.',
         ['agentApproval', 'personApproval', 'merge']],
       lead: ['The engineering lead, after an incident', 'Which change, whose agent, what did it cost?',
-        SP.ticket + ', written by ' + D + ', whose standing owner is ' + O + '. It cost ' + SP.cost + '.',
+        'From today\'s record: ' + SP.ticket + ', written by ' + D + ', whose standing owner is ' + O + '. It cost ' + SP.cost + '.',
         ['ticket', 'identity', 'cost']],
       security: ['The security reviewer', 'Who held the token and what could it reach?',
-        'The record names the identity, ' + D + ', and the checks: the scan and the push check ran outside the agent and passed. Token scope is policy, the same for every job. The agent phase holds no repository token. Prepare and finish each get a token for this one repository that lives at most an hour. This change ran in container mode, where the agent phase can connect only through the egress proxy, to listed hosts on port 443: the model vendor and the role\'s allowlist. The record does not list tokens or connections. The egress proxy logs every connection with its host and size.',
+        'Today\'s record names the identity, ' + D + ', and the checks: the scan and the push check ran outside the agent and passed. Tokens and connections are not in it. Token scope is Sveit\'s policy for every job: prepare gets a token for this one repository that lives at most an hour, the agent phase holds none, the scan none, and finish a fresh one, for this repository and at most an hour. In container mode, as for this change, the agent phase reaches only the model vendor and the role\'s list, on port 443. The egress log holds each connection with its host and size.',
         ['identity', 'checks']],
       auditor: ['The auditor or supervisor', 'Who requested it, who approved it, what was tested?',
-        'The record names ticket ' + SP.ticket + ', where the request was made. A requester field arrives in the pilot release. Approved by ' + M + ', an agent, as one of two, and by ' + O + ', a person. Tested: the secret scan, the push check and 14 required checks.',
+        'Requested: ticket ' + SP.ticket + ', in the tracker and today\'s record. A requester field arrives in the pilot release. Approved, in the record: ' + M + ', an agent, one of two, and ' + O + ', a person. Tested: the secret scan, the push check and 14 required checks.',
         ['ticket', 'agentApproval', 'personApproval', 'checks']]
     };
     const cur = ASK[s.asker] || ASK.client;
@@ -248,8 +250,8 @@ class Component extends Base {
         why: 'The code host ruleset requires a pull request, and the agent phase holds no repository token to push with.',
         extra: [['Refused by', 'code host ruleset', 'a pull request is required'], ['Agent held', 'no repository token', 'agent phase']] },
       { id: 'egress', label: 'Reach an unlisted host', node: 'proxy', who: dev, refs: 'egress · unlisted host', title: 'blocked · egress',
-        why: 'The only way out of the container is the egress proxy, and the host is not on the list of the lane.',
-        extra: [['Refused by', 'egress proxy', 'outside the agent'], ['Reason', 'host not on the list', 'of the lane']] },
+        why: 'In the agent phase the only way out of the container is the egress proxy, which admits the model vendor and the role\'s list on port 443. This host is on neither.',
+        extra: [['Refused by', 'egress proxy', 'outside the agent'], ['Reason', 'host not listed', 'agent phase: the model vendor and the role\'s list']] },
       { id: 'secret', label: 'Commit its own key', node: 'scan', who: dev, refs: 'scan · config/dev.env', title: 'blocked · secret scan',
         why: 'The scan runs with no network, outside the agent. It refuses a diff that carries any value given to the agent phase, and nothing is pushed.',
         extra: [['Refused by', 'secret scan', 'no network, outside the agent'], ['Reason', 'an injected value in the diff', 'nothing was pushed']] },
@@ -341,7 +343,7 @@ class Component extends Base {
       a: ['Accountability', 'The code host records who approved. The agent has no standing owner, and the cost is not recorded.', 'A named identity with a standing owner, and one record per change.'],
       q: ['Quality', "Review cannot keep up, and the author's own principal reviews.", 'A second identity reviews, and the author never approves. Build and tests run again outside the agent.'],
       r: ['Architecture', 'The agent sees the ticket and the files it opens, not the design.', 'Agents take tickets, never direction. A lane owner holds the design. A change to a protected path is refused before the push.'],
-      s: ['Security', 'The author holds the write token.', 'The agent phase holds no repository token. Egress is refused unless the lane needs it. A push check and a secret scan run on every change.']
+      s: ['Security', 'The author holds the write token.', 'The agent phase holds no repository token and reaches only the model vendor and the role\'s list. A push check and a secret scan run on every change.']
     };
     const ROWS = [
       ['Author', 'a', 'an agent', 'no name on record', D, 'a named identity'],
@@ -352,9 +354,11 @@ class Component extends Base {
       ['Approved by', 'a', 'a person', "through the code host's rules", O, SP.date + ' 14:06 UTC', 'host'],
       ['Cost', 'a', 'not recorded', '', SP.cost, SP.tokens]
     ];
-    const pbCap = s.risk === 'r' && sv
-      ? 'The scene shows another attempt on the same lane. It touched a protected path, so the push check refused it before the push. It never became a pull request. ' + SP.pr + ' touched ordinary paths only. A specimen: the identities and figures are illustrative.'
-      : 'The same pull request, as the scene beside it shows it. A specimen: the identities and figures are illustrative.';
+    const pbCap = s.risk === 'r'
+      ? (sv ? 'The scene shows another attempt on the same lane. It touched a protected path, so the push check refused it before the push. It never became a pull request. '
+        : 'The scene shows another attempt on the same lane, a change to a protected path that nobody was asked about. ')
+        + 'The card is ' + SP.pr + ', which touched ordinary paths only. A specimen: the identities and figures are illustrative.'
+      : 'Pull request ' + SP.pr + ', as the scene beside it shows it. A specimen: the identities and figures are illustrative.';
     const stageCls = (k) => 'stage big' + (k === s.risk ? '' : ' hide');
 
     /* the troop builder */
@@ -410,12 +414,15 @@ class Component extends Base {
       scan: ['Scan', 'Sveit code only, with no network, outside the agent. It refuses a diff that carries any value given to the agent phase.'],
       finish: ['Finish', 'Reruns the build and the tests, then runs the push check against the protected paths. Only then is the branch pushed, with a fresh short-lived token the agent never holds, and the draft pull request opens.'],
       review: ['Review', 'The manager reviews with the files around the diff open, and may send qa for a verification pass. It approves on ordinary paths only, as one of two. The author never approves.'],
-      host: ['Code host', 'Rulesets enforce the approval of a person and the merge. They hold when Sveit is offline.'],
+      host: ['Code host', 'The rulesets Sveit sets on the code host require a person\'s approval, dismiss an approval when a later push arrives and list no agent to bypass them, so only people merge. They hold when Sveit is offline.'],
       person: ['A person', 'Gives the approval every merge requires, and makes the merge. Protected paths need people. Architecture and decisions stay with people.'],
-      proxy: ['Egress proxy', 'A host the lane does not need is refused, and the refusal is recorded.'],
+      proxy: ['Egress proxy', 'Every phase gets out only through it, on port 443: the code host in prepare, the model vendor and the role\'s list in the agent phase, the code host and the lane\'s list in finish. The scan has no network. Every connection is logged with its host and size, and a refusal is recorded.'],
       ledger: ['The ledger', 'Every step and every refusal is written as it happens: ticket, identity and owner, commits, checks, named approver, merge and cost.']
     };
     const TOK = { agent: 'no token', scan: 'no token', finish: 'short-lived token' };
+    /* the token's path, phase by phase, as the security answer and the access table give it */
+    const TOKN = 'A repository token, phase by phase';
+    const TOKT = 'Prepare: a token for this one repository, at most an hour, to clone. Agent: none. Scan: none, and none can be minted for it. Finish: a fresh token for this one repository, at most an hour, to push. The agent never holds one.';
     const blk = s.blk;
     const dg = {};
     Object.keys(NODE).forEach((k) => {
@@ -437,7 +444,7 @@ class Component extends Base {
       pickWo: () => this.setState({ sv: false, svAuto: false }),
       pickWi: () => this.setState({ sv: true, svAuto: false }),
       flipSv: () => this.setState({ sv: !sv, svAuto: false }),
-      risks: Object.keys(RISK).map((k) => ({ name: RISK[k][0], on: k === s.risk, cls: 'tab' + (k === s.risk ? ' on' : ''), pick: () => this.setState({ risk: k, svAuto: false }) })),
+      risks: Object.keys(RISK).map((k) => ({ name: k === 'r' ? RISK[k][0] + ', another attempt' : RISK[k][0], on: k === s.risk, cls: 'tab' + (k === s.risk ? ' on' : ''), pick: () => this.setState({ risk: k, svAuto: false }) })),
       riskName: RISK[s.risk][0], riskLine: RISK[s.risk][sv ? 2 : 1], riskMode: sv ? 'With Sveit' : 'Without Sveit', pbCap: pbCap,
       scA: stageCls('a'), scQ: stageCls('q'), scR: stageCls('r'), scS: stageCls('s'),
       prRows: ROWS.map((r) => ({ label: r[0], a: r[sv ? 4 : 2], b: r[sv ? 5 : 3], cls: 'rec-row' + (r[1] === s.risk ? (sv ? ' ok' : r[6] === 'host' ? '' : ' gap') : '') })),
@@ -471,11 +478,11 @@ class Component extends Base {
       dg: dg,
       ctlCls: 'band wrap' + (s.dAt && s.dAt !== 'rule' ? ' d-' + s.dAt : '') + (s.eLow ? ' e-low' + (v.selIn ? ' e-row' : '') : ''),
       say: s.say || '',
-      dName: blk ? bd.title : s.tok ? 'Where a repository token exists' : NODE[s.node][0],
+      dName: blk ? bd.title : s.tok ? TOKN : NODE[s.node][0],
       dText: blk ? bd.why + (there ? ' The refusal is in the ledger below.' : '')
-        : s.tok ? 'The agent phase holds none and the scan phase is refused one. The push in the finish phase uses a short-lived token that the agent never holds.' : NODE[s.node][1],
+        : s.tok ? TOKT : NODE[s.node][1],
       tokCls: 'blk' + (s.tok ? ' on' : ''), tokOn: !!s.tok,
-      tokToggle: () => this.setState({ tok: !s.tok, blk: null, dAt: 'rule', say: !s.tok ? 'Where a repository token exists. The agent phase holds none and the scan phase is refused one. The push in the finish phase uses a short-lived token that the agent never holds.' : NODE[s.node][0] + '. ' + NODE[s.node][1] }),
+      tokToggle: () => this.setState({ tok: !s.tok, blk: null, dAt: 'rule', say: !s.tok ? TOKN + '. ' + TOKT : NODE[s.node][0] + '. ' + NODE[s.node][1] }),
 
       copyWord: s.copied ? 'Copied' : 'Copy address',
       copyAddr: () => this.copy('copied'),
