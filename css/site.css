@@ -739,8 +739,9 @@ html:not(.js) .lrow.on:hover td{background:var(--green-tint)}
   #work .scrubs{flex:1 1 100%}
 
   /* the controls: one column in reading order, no sideways scroller. The rule, its refusal and its ledger entry
-     come first; a picked part shows its detail right under it; the full ledger comes last */
-  #controls{display:flex;flex-direction:column;gap:12px;overflow-anchor:none}
+     come first; a picked part shows its detail right under it; the full ledger comes last. The browser's scroll
+     anchoring stays on, so when the blocks above change height as they play, what is on screen here stays still */
+  #controls{display:flex;flex-direction:column;gap:12px}
   #controls>.scroll,#controls .dg,#controls>.split{display:contents}
   /* the arrows leave the picture but keep their names for screen readers */
   #controls{position:relative}

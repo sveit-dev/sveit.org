@@ -153,7 +153,7 @@ class Component extends Base {
       inl: !!s.eLow && r.id === sel.id,
       x: s.eLow && r.id === sel.id ? selFields : [],
       actCls: 'act ' + (tone[r.act] || ''),
-      pick: (e) => { this.hold(e); this.picked = true; if (this.reHold) this.reHold(); this.setState({ selRow: r, eLow: true }); }
+      pick: (e) => { this.hold(e); this.setState({ selRow: r, eLow: true }); }
     }));
     const selIn = rows.some((r) => r.id === sel.id);
     return {
@@ -196,12 +196,11 @@ class Component extends Base {
       this.ev(d.identity, d.action, d.ticket, d.refs);
       this.bump();
     });
-    /* the ledger holds still while a pointer is over it or its open detail, while focus is inside it, and, once a
-       reader has picked a row, for as long as the ledger is on screen; so the row a reader looks at is the row they
-       pick, and a picked row stays where it was tapped. Events that arrive meanwhile are kept and added at once
-       when none of these holds any more */
+    /* the ledger holds still while any of its rows is on screen, while a pointer is over it or its open detail, and
+       while focus is inside it; so the row a reader looks at is the row they pick or tap, first pick included, and a
+       picked row stays where it was. Events that arrive meanwhile are kept and added at once when none of these holds
+       any more, out of sight. A tried rule's refusal still goes in at once (bump with a row) */
     this.held = false;
-    this.picked = false;
     const lw = root.querySelector('#controls .lwrap');
     const panel = document.getElementById('ledger-sel');
     if (lw) {
@@ -209,12 +208,11 @@ class Component extends Base {
       const over = new Set();
       let inside = false, inView = false;
       const hold = () => {
-        const h = over.size > 0 || inside || (this.picked && inView);
+        const h = over.size > 0 || inside || inView;
         if (h === this.held) return;
         this.held = h;
         if (!h && this.late) this.bump();
       };
-      this.reHold = hold;
       zones.forEach((z) => {
         z.addEventListener('pointerenter', () => { over.add(z); hold(); });
         z.addEventListener('pointerleave', () => { over.delete(z); hold(); });
@@ -222,7 +220,7 @@ class Component extends Base {
         z.addEventListener('focusout', (e) => { inside = !!(e.relatedTarget && zones.some((x) => x.contains(e.relatedTarget))); hold(); });
       });
       if (window.IntersectionObserver) {
-        new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; hold(); }).observe(lw);
+        new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; hold(); }, { threshold: 0 }).observe(lw.querySelector('tbody') || lw);
       } else inView = true;
     }
     const themeBtn = document.getElementById('ctl-theme');
