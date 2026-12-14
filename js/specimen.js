@@ -16,10 +16,13 @@ window.SVEIT_SPECIMEN = (function () {
     pr: '#409', prNo: 409,
     date: date, dateLong: '2 December 2026',
     commits: '3 commits', head: '7f3c2a1',
-    cost: 'USD 1.84', tokens: '412k tokens', runtime: '11m 40s',
+    cost: 'USD 1.84', tokens: '412k tokens', runtime: '11m 40s', runtimeWhat: 'agent run time',
     checks: { scan: 'secret scan passed', push: 'push check passed', host: '14 required checks passed' },
     protectedTry: 'core/ledger/'
   };
+  /* what the short duration in the cost times: the wall clock of the agent phases whose model use makes the cost,
+     not the 49 minutes from the ticket at 13:20 to the merge at 14:09 */
+  S.runtimeLine = S.runtime + ' of ' + S.runtimeWhat;
 
   /* the timeline: time, who, ledger action (null where the step writes no event of its own), what happens */
   S.timeline = [
@@ -34,7 +37,7 @@ window.SVEIT_SPECIMEN = (function () {
     ['13:44', ids.dev, 'pr_ready', 'The pull request is ready.'],
     ['13:50', ids.qa, 'review_posted', 'A verification pass the manager asked for. Findings: none.'],
     ['13:58', ids.manager, 'approval', 'Reviews with the files around the diff open. Approves on ordinary paths, as one of two.'],
-    ['14:06', owner, 'approval', "A person's approval, the one the code host requires."],
+    ['14:06', owner, 'approval', "A person's approval, the one the ruleset Sveit sets on the code host requires."],
     ['14:09', owner, 'merge', 'Merges on the code host. The merge closes the record.']
   ];
   /* the specimen's own time of a ledger event, for a replayed row of this ticket */
@@ -53,10 +56,10 @@ window.SVEIT_SPECIMEN = (function () {
     { key: 'identity', label: 'Identity', a: ids.dev, b: 'owner ' + owner, c: '' },
     { key: 'commits', label: 'Commits', a: S.commits, b: S.head, c: '' },
     { key: 'checks', label: 'Checks', a: S.checks.scan, b: S.checks.push, c: S.checks.host },
-    { key: 'agentApproval', label: 'Approved by', a: ids.manager, b: date + ' 13:58 UTC', c: 'an agent, one of two' },
-    { key: 'personApproval', label: 'Approved by', a: owner, b: date + ' 14:06 UTC', c: "a person, the approval the code host requires" },
+    { key: 'agentApproval', label: 'Agent approval', a: ids.manager, b: date + ' 13:58 UTC', c: 'an agent, one of two' },
+    { key: 'personApproval', label: 'Human approval', a: owner, b: date + ' 14:06 UTC', c: "a person, as Sveit's ruleset requires" },
     { key: 'merge', label: 'Merged by', a: owner, b: date + ' 14:09 UTC', c: '' },
-    { key: 'cost', label: 'Cost', a: S.cost, b: S.tokens, c: S.runtime }
+    { key: 'cost', label: 'Cost', a: S.cost, b: S.tokens, c: S.runtimeLine }
   ];
 
   /* the hero ticker and the controls ledger start from these rows: seconds before the replay's start, who, action,
