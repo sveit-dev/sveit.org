@@ -697,3 +697,36 @@ class Component extends Base {
   document.addEventListener('sveit:world', skin);
   comp.componentDidMount();
 })();
+
+/* Shorter on phones: the access table in Limits and the four explanations in Problem are native disclosures, closed
+   below 601 px and shown from 601 px up (see the stylesheet). Here: on wider screens they are open, and their summary
+   is neither a tab stop nor a toggle, so the state a screen reader hears matches what shows, and a browser without
+   ::details-content still shows them. A link to #access opens the table before the page moves to it. */
+(function () {
+  'use strict';
+  if (!window.matchMedia) return;
+  var phone = window.matchMedia('(max-width: 600px)');
+  var folds = Array.prototype.slice.call(document.querySelectorAll('details.q, details.acc'));
+  var access = document.getElementById('access');
+  var table = access && access.closest('details');
+  function wide() { return !phone.matches; }
+  function fit() {
+    folds.forEach(function (d) {
+      var s = d.querySelector('summary');
+      if (wide()) { d.open = true; s.setAttribute('tabindex', '-1'); }
+      else { s.removeAttribute('tabindex'); if (d !== table || location.hash !== '#access') d.open = false; }
+    });
+  }
+  folds.forEach(function (d) {
+    d.querySelector('summary').addEventListener('click', function (e) { if (wide()) e.preventDefault(); });
+  });
+  function openAccess() { if (table) table.open = true; }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#access"]');
+    if (a) openAccess();
+  }, true);
+  window.addEventListener('hashchange', function () { if (location.hash === '#access') openAccess(); });
+  fit();
+  if (location.hash === '#access') { openAccess(); access.scrollIntoView(); }
+  if (phone.addEventListener) phone.addEventListener('change', fit); else if (phone.addListener) phone.addListener(fit);
+})();
