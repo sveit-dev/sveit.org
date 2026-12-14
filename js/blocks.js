@@ -198,32 +198,47 @@ class Component extends Base {
       this.ev(d.identity, d.action, d.ticket, d.refs);
       this.bump();
     });
-    /* the ledger holds still while any of its rows is on screen, while a pointer is over it or its open detail, and
-       while focus is inside it; so the row a reader looks at is the row they pick or tap, first pick included, and a
-       picked row stays where it was. Events that arrive meanwhile are kept and added at once when none of these holds
-       any more, out of sight. A tried rule's refusal still goes in at once (bump with a row) */
+    /* the ledger is live: events go in as they arrive, each with a short movement (see render). It holds still only
+       under a hand: while a mouse or pen is over it or its open detail, while keyboard focus is inside either, and
+       for 5 s after the last touch that started there, so the row a reader aims at is the row they pick. Events
+       that arrive meanwhile are kept and go in once none of these holds. Being on screen is no reason to hold.
+       A tried rule's refusal still goes in at once (bump with a row) */
     this.held = false;
     const lw = root.querySelector('#controls .lwrap');
     const panel = document.getElementById('ledger-sel');
     if (lw) {
       const zones = [lw].concat(panel ? [panel] : []);
       const over = new Set();
-      let inside = false, inView = false;
+      let inside = false, touched = false, tt = 0;
       const hold = () => {
-        const h = over.size > 0 || inside || inView;
+        const h = over.size > 0 || inside || touched;
         if (h === this.held) return;
         this.held = h;
         if (!h && this.late) this.bump();
       };
+      /* focus holds when it is the keyboard's: a tap or a click leaves a focused row behind, and that is no hand */
+      const kbd = (el) => { try { return el.matches(':focus-visible'); } catch (x) { return true; } };
+      const within = (el) => !!el && zones.some((x) => x.contains(el));
       zones.forEach((z) => {
-        z.addEventListener('pointerenter', () => { over.add(z); hold(); });
-        z.addEventListener('pointerleave', () => { over.delete(z); hold(); });
-        z.addEventListener('focusin', () => { inside = true; hold(); });
-        z.addEventListener('focusout', (e) => { inside = !!(e.relatedTarget && zones.some((x) => x.contains(e.relatedTarget))); hold(); });
+        z.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { over.add(z); hold(); } });
+        z.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') { over.delete(z); hold(); } });
+        z.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'touch') return;
+          touched = true; clearTimeout(tt); hold();
+        });
+        z.addEventListener('pointerup', (e) => {
+          if (e.pointerType !== 'touch') return;
+          clearTimeout(tt); tt = setTimeout(() => { touched = false; hold(); }, 5000);
+        });
+        z.addEventListener('pointercancel', (e) => {
+          if (e.pointerType !== 'touch') return;
+          clearTimeout(tt); tt = setTimeout(() => { touched = false; hold(); }, 5000);
+        });
+        z.addEventListener('focusin', (e) => { inside = kbd(e.target); hold(); });
+        z.addEventListener('focusout', (e) => { inside = within(e.relatedTarget) && kbd(e.relatedTarget); hold(); });
       });
-      if (window.IntersectionObserver) {
-        new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; hold(); }, { threshold: 0 }).observe(lw.querySelector('tbody') || lw);
-      } else inView = true;
+      /* a key pressed while a row has focus makes that focus the keyboard's */
+      lw.addEventListener('keydown', () => { if (!inside && within(document.activeElement)) { inside = true; hold(); } });
     }
     const themeBtn = document.getElementById('ctl-theme');
     if (themeBtn) themeBtn.addEventListener('click', () => setTimeout(() => this.setState({ themeTick: Date.now() }), 0));
@@ -649,7 +664,9 @@ class Component extends Base {
     pending = false;
     /* a focused ledger row keeps its event: the rows are reused as events arrive, so focus moves with the event */
     var fe = document.activeElement, fev = fe && fe.classList && fe.classList.contains('lbtn') ? fe.getAttribute('data-ev') : null;
+    var was = ledgerAt();
     apply(top, comp.renderVals());
+    arrive(was);
     if (fev && fe.getAttribute('data-ev') !== fev) {
       var to = root.querySelector('#controls .lbtn[data-ev="' + fev + '"]');
       if (to) to.focus({ preventScroll: true });
@@ -659,6 +676,33 @@ class Component extends Base {
     comp.keep = null;
     if (k && k.el.isConnected) { var d = k.el.getBoundingClientRect().top - k.top; if (Math.abs(d) > 1) window.scrollBy(0, d); }
     if (comp.reveal) { comp.reveal = false; fitAnswer(); }
+  }
+  /* a new event enters the ledger with a short movement, so a reader sees the list shift: each row that was there
+     slides from where its event stood, and a new row comes in from above. The rows are reused as events arrive, so
+     the movement follows the event (data-ev), not the element. Under reduced motion, rows only change. */
+  var still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function ledgerAt() {
+    var at = {};
+    Array.prototype.forEach.call(root.querySelectorAll('#controls .ltab tbody .lbtn[data-ev]'), function (b) {
+      at[b.getAttribute('data-ev')] = b.closest('tr').getBoundingClientRect().top;
+    });
+    return at;
+  }
+  function arrive(was) {
+    if (still.matches) return;
+    var keys = Object.keys(was);
+    if (!keys.length) return;
+    Array.prototype.forEach.call(root.querySelectorAll('#controls .ltab tbody .lbtn[data-ev]'), function (b) {
+      var tr = b.closest('tr');
+      if (!tr.animate) return;
+      var ev = b.getAttribute('data-ev'), now = tr.getBoundingClientRect().top;
+      if (Object.prototype.hasOwnProperty.call(was, ev)) {
+        var d = was[ev] - now;
+        if (Math.abs(d) > 1) tr.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 240, easing: 'ease-out' });
+      } else {
+        tr.animate([{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
+      }
+    });
   }
   schedule = function () { if (!pending) { pending = true; (window.requestAnimationFrame || setTimeout)(render); } };
   render();
