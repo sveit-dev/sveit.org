@@ -123,10 +123,13 @@ class Component extends Base {
     }));
     const askFields = SP.record.map((f) => ({ label: f.label, a: f.a, b: f.b, c: f.c, bc: bc(f), cls: 'rec-row' + (f.pilot ? ' dim' : cur[3].indexOf(f.key) >= 0 ? ' ok' : '') }));
 
-    /* the ledger: a chosen row is kept as the row itself, so it stays chosen while rows arrive and after it scrolls out */
-    const rows = s.rows || this.seed();
-    /* until a row is picked, the refused push to main stays selected */
+    /* the ledger: a chosen row is kept as the row itself, so it stays chosen while rows arrive.
+       until a row is picked, the refused push to main stays selected */
     const sel = s.selRow || this.seed()[0];
+    /* the chosen event is pinned: while its detail is open it stays in the table, as the last of the eight rows once
+       newer events would push it out, so the list keeps its newest-first order */
+    let rows = s.rows || this.seed();
+    if (!rows.some((r) => r.id === sel.id)) rows = rows.slice(0, 7).concat([sel]);
     const tone = { merge: 'green', approval: 'green', review_posted: 'green', pr_opened: 'green', pr_ready: 'green', policy_block: 'oxide' };
     const word = { merge: ['merged', 'green'], approval: ['approved', 'green'], review_posted: ['posted', 'green'], pr_opened: ['pr open', ''], pr_ready: ['ready', 'green'], policy_block: ['blocked', 'oxide'], commit: ['running', ''], dispatch: ['queued', 'muted'] };
     const sw = word[sel.act] || (sel.refs.indexOf('passed') === 0 ? ['passed', 'green'] : ['running', '']);
@@ -177,6 +180,7 @@ class Component extends Base {
       selStatus: sw[0],
       selStatusCls: 'status ' + sw[1],
       selFields: selFields,
+      selId: sel.id,
       selIn: selIn
     };
   }
@@ -192,11 +196,41 @@ class Component extends Base {
       this.ev(d.identity, d.action, d.ticket, d.refs);
       this.bump();
     });
+    /* the ledger holds still while any of its rows is on screen, while a pointer is over it or its open detail, and
+       while focus is inside it; so the row a reader looks at is the row they pick or tap, first pick included, and a
+       picked row stays where it was. Events that arrive meanwhile are kept and added at once when none of these holds
+       any more, out of sight. A tried rule's refusal still goes in at once (bump with a row) */
+    this.held = false;
+    const lw = root.querySelector('#controls .lwrap');
+    const panel = document.getElementById('ledger-sel');
+    if (lw) {
+      const zones = [lw].concat(panel ? [panel] : []);
+      const over = new Set();
+      let inside = false, inView = false;
+      const hold = () => {
+        const h = over.size > 0 || inside || inView;
+        if (h === this.held) return;
+        this.held = h;
+        if (!h && this.late) this.bump();
+      };
+      zones.forEach((z) => {
+        z.addEventListener('pointerenter', () => { over.add(z); hold(); });
+        z.addEventListener('pointerleave', () => { over.delete(z); hold(); });
+        z.addEventListener('focusin', () => { inside = true; hold(); });
+        z.addEventListener('focusout', (e) => { inside = !!(e.relatedTarget && zones.some((x) => x.contains(e.relatedTarget))); hold(); });
+      });
+      if (window.IntersectionObserver) {
+        new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; hold(); }, { threshold: 0 }).observe(lw.querySelector('tbody') || lw);
+      } else inView = true;
+    }
     const themeBtn = document.getElementById('ctl-theme');
     if (themeBtn) themeBtn.addEventListener('click', () => setTimeout(() => this.setState({ themeTick: Date.now() }), 0));
     if (this.optMount) this.optMount(still);
   }
+  /* a tried rule passes its refusal: it goes in at once and is selected, even while the ledger is held */
   bump(sel) {
+    if (this.held && !sel) { this.late = true; return; }
+    this.late = false;
     const next = { k: ++this.k, rows: this.buf.slice(0, 8) };
     if (sel) next.selRow = sel;
     this.setState(next);
@@ -264,7 +298,7 @@ class Component extends Base {
     /* the controls open on one rule, push to main, refused by the code host; it stays until another part or rule is picked */
     return { playing: false, sv: false, svAuto: true, risk: 'a', act: 0, sub: 0, prev: 0, wplay: true, copied: false, ftCopied: false, linkCopied: false,
       asker: startReader || 'client',
-      prefix: 'nord', lanes: { api: 2, web: 1, data: 0, infra: 0 }, mode: 'container', node: 'host', tok: false, blk: { kind: 'push', node: 'host' }, say: '', dAt: 'rule', eLow: false, wkSay: '' };
+      prefix: 'nord', lanes: { api: 2, web: 1, data: 0, infra: 0 }, mode: 'container', node: 'host', tok: false, blk: { kind: 'push', node: 'host', row: 'p0' }, say: '', dAt: 'rule', eLow: false, wkSay: '' };
   }
   optMount(still) {
     if (still) { this.setState({ sv: true, svAuto: false, wplay: false, act: 5, sub: 6 }); return; }
@@ -288,7 +322,7 @@ class Component extends Base {
   attempt(kind) {
     const r = this.rule(kind);
     const row = this.buf ? this.ev(r.who, 'policy_block', 'NRD-147', r.refs, r.extra) : null;
-    this.setState({ blk: { kind: kind, node: r.node }, node: r.node, tok: false, dAt: 'rule', eLow: false, say: r.title + '. ' + r.why + ' The refusal is in the ledger below.' });
+    this.setState({ blk: { kind: kind, node: r.node, row: row ? row.id : null }, node: r.node, tok: false, dAt: 'rule', eLow: false, say: r.title + '. ' + r.why + ' The refusal is in the ledger below.' });
     if (row) this.bump(row);
     clearTimeout(this.bt);
     this.bt = setTimeout(() => this.setState({ blk: null }), 6000);
@@ -394,6 +428,8 @@ class Component extends Base {
       };
     });
     const bd = blk ? this.rule(blk.kind) : null;
+    /* "the refusal is in the ledger below" is said only while that refusal is the selected row, which is pinned */
+    const there = !!blk && blk.row === v.selId;
 
     return Object.assign(v, {
       pbCls: sv ? 'is-with' : 'is-without',
@@ -436,7 +472,7 @@ class Component extends Base {
       ctlCls: 'band wrap' + (s.dAt && s.dAt !== 'rule' ? ' d-' + s.dAt : '') + (s.eLow ? ' e-low' + (v.selIn ? ' e-row' : '') : ''),
       say: s.say || '',
       dName: blk ? bd.title : s.tok ? 'Where a repository token exists' : NODE[s.node][0],
-      dText: blk ? bd.why + ' The refusal is in the ledger below.'
+      dText: blk ? bd.why + (there ? ' The refusal is in the ledger below.' : '')
         : s.tok ? 'The agent phase holds none and the scan phase is refused one. The push in the finish phase uses a short-lived token that the agent never holds.' : NODE[s.node][1],
       tokCls: 'blk' + (s.tok ? ' on' : ''), tokOn: !!s.tok,
       tokToggle: () => this.setState({ tok: !s.tok, blk: null, dAt: 'rule', say: !s.tok ? 'Where a repository token exists. The agent phase holds none and the scan phase is refused one. The push in the finish phase uses a short-lived token that the agent never holds.' : NODE[s.node][0] + '. ' + NODE[s.node][1] }),
