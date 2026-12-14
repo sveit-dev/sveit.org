@@ -835,6 +835,9 @@ details.q>summary::-webkit-details-marker,details.acc>summary::-webkit-details-m
 details.q>summary:focus-visible,details.acc>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .acc-b{display:flex;flex-direction:column;gap:12px;scroll-margin-top:52px}
 .acc-t td:empty{padding:0}
+/* wide screens: the last column gets a set width, so the table keeps its height within a few pixels of the longer cells it replaced */
+@media (min-width:800px){.acc-t thead th:nth-child(4){width:20%}}
+@media (min-width:1100px){.acc-t thead th:nth-child(4){width:25%}}
 @media (max-width:799px){.acc-t td:empty{display:none}}
 @media (max-width:999px){details.q>p{padding-top:8px}}
 /* from 601 px: the explanation sits beside its question from 1000 px, as before. Where the disclosures cannot be
