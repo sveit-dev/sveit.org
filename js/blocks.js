@@ -33,10 +33,11 @@
     var line = r.getClientRects()[0] || a.getBoundingClientRect();
     return { rec: rec, top: q.getBoundingClientRect().top + window.scrollY, bottom: line.bottom + window.scrollY };
   }
-  /* on a phone, a reader picked by tap keeps the question and the first line of the answer on screen */
+  /* a reader picked by tap keeps the question and the first line of the answer on screen: where they would fall
+     outside it, the page moves just far enough, at once (no smooth scroll, so reduced motion holds); else it stays */
   function fitAnswer() {
     var at = answerSpot();
-    if (!at || !window.matchMedia || !window.matchMedia('(max-width:600px)').matches) return;
+    if (!at) return;
     var top = at.top - window.scrollY, bottom = at.bottom - window.scrollY;
     if (top < 8) window.scrollBy(0, top - 16);
     else if (bottom > window.innerHeight - 8) window.scrollBy(0, Math.min(bottom - window.innerHeight + 24, top - 16));
