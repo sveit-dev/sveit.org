@@ -824,3 +824,47 @@ html:not(.js) .lrow.on:hover td{background:var(--green-tint)}
   .tro-ids td{padding:0;border-bottom:0;white-space:normal;overflow-wrap:anywhere}
   .tro-ids td.muted::before{content:"owner "}
 }
+
+/* ---------- shorter on phones ---------- */
+/* The access table in Limits and the four explanations in Problem sit in native disclosures. Below 601 px they are
+   closed until opened. From 601 px up their content shows as before: the closed content is forced visible through
+   ::details-content and the summary reads as a plain line; where a browser lacks ::details-content, blocks.js opens
+   them on wider screens, and without scripts they stay working disclosures there. */
+details.q>summary,details.acc>summary{display:block;list-style:none}
+details.q>summary::-webkit-details-marker,details.acc>summary::-webkit-details-marker{display:none}
+details.q>summary:focus-visible,details.acc>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.acc-b{display:flex;flex-direction:column;gap:12px;scroll-margin-top:52px}
+.acc-t td:empty{padding:0}
+@media (max-width:799px){.acc-t td:empty{display:none}}
+@media (max-width:999px){details.q>p{padding-top:8px}}
+@supports selector(::details-content){
+  @media (min-width:601px){
+    details.q::details-content,details.acc::details-content{content-visibility:visible;display:block}
+    details.q>summary,details.acc>summary{pointer-events:none}
+  }
+  @media (min-width:1000px){
+    .a-risk>details.q{grid-column:2 / 4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}
+  }
+  /* the link to #access shows the table even where a browser does not open the disclosure for a fragment */
+  details.acc:has(#access:target)::details-content{content-visibility:visible;display:block}
+}
+@media (min-width:601px){.acc{gap:0}.acc>summary{margin-bottom:12px}}
+@media (max-width:600px){
+  /* the problem: the question is the control; its explanation opens under it */
+  details.q>summary{display:grid;grid-template-columns:minmax(0,1fr) 20px;column-gap:16px;align-items:start;min-height:44px;cursor:pointer}
+  details.q>summary::after{content:"+" / "";font-family:var(--mono);font-size:20px;line-height:25px;text-align:right;color:var(--ink-muted)}
+  details.q[open]>summary::after{content:"\2212" / ""}
+  details.q>summary:hover::after{color:var(--ink)}
+  /* limits: the table opens from one button, the figures and the container sentence stay above it */
+  .acc{margin-top:32px;gap:0}
+  details.acc>summary{display:inline-flex;align-self:flex-start;align-items:center;height:44px;padding:0 16px;border:1px solid var(--rule-strong);border-radius:0;font-family:var(--mono);font-size:13px;line-height:20px;letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer}
+  details.acc>summary::after{content:"+" / "";margin-left:12px;color:var(--ink-muted)}
+  details.acc[open]>summary::after{content:"\2212" / ""}
+  details.acc>summary:hover{border-color:var(--ink)}
+  details.acc[open]>summary{background:var(--green-tint);border-color:var(--green)}
+  .acc-b{padding-top:16px;scroll-margin-top:76px}
+  /* measured: 3,000+ is the one large figure; the comparison reads as prose under it, word for word */
+  #measured .g2{row-gap:12px !important}
+  #measured .g2>.c-col+.c-col{display:block;padding-top:0;border-top:0}
+  #measured .g2>.c-col+.c-col>p{display:inline;font-family:var(--font-sans);font-size:16px;line-height:24px;letter-spacing:0;color:var(--ink)}
+}

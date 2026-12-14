@@ -69,7 +69,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/FragmentMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/FamiljenGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=20261214-c1">
+<link rel="stylesheet" href="css/site.css?v=20261214-d1">
 <script>document.documentElement.className+=' js';(function(){try{var t=localStorage.getItem('sveit-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 </head>
 <body>
@@ -289,7 +289,7 @@
     <div style="display: flex; flex-direction: column; gap: 16px">
       <div class="g2" style="column-gap: 32px; row-gap: 32px">
         <div class="c-col"><p class="h1">3,000+</p><p class="small muted">pull requests merged on one client project in two months, written and reviewed by agents and merged by people.</p></div>
-        <div class="c-col"><p class="h1">Below</p><p class="small muted">the human baseline: rework per pull request and defects found after merge, against a comparable earlier project measured before agents.</p></div>
+        <div class="c-col"><p class="h1">Below</p> <p class="small muted">the human baseline: rework per pull request and defects found after merge, against a comparable earlier project measured before agents.</p></div>
       </div>
       <p class="caption">As of 30 November 2026. The client has approved the figures.</p>
       <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--ink)">
@@ -433,10 +433,10 @@
     </div>
   </div>
   <div class="qs" style="margin-top: 48px">
-    <div class="a-risk"><p class="label">Accountability</p><p class="body">Does every agent have a named owner on the code host and in the tracker, and does each change show what it cost?</p><p class="small muted">A standing owner for every identity, the same on the code host and the tracker. One record per change, with its cost.</p></div>
-    <div class="a-risk"><p class="label">Quality</p><p class="body">Does an identity other than the author review every change?</p><p class="small muted">A second identity reviews, and the author never approves. Build and tests run again outside the agent.</p></div>
-    <div class="a-risk"><p class="label">Architecture</p><p class="body">Does a person hold the design, and is an agent's change to a protected path stopped before the push?</p><p class="small muted">Agents take tickets, never direction. A lane owner holds the design. The push check refuses a protected path before the push.</p></div>
-    <div class="a-risk"><p class="label">Security</p><p class="body">Could the agent push to the repository, or reach any host, while it wrote the code?</p><p class="small muted">Controls below the model, in the run, in container mode: no repository token in the agent phase, egress by allowlist, a scan and a push check outside the agent.</p></div>
+    <div class="a-risk"><p class="label">Accountability</p><details class="q"><summary class="body">Does every agent have a named owner on the code host and in the tracker, and does each change show what it cost?</summary><p class="small muted">A standing owner for every identity, the same on the code host and the tracker. One record per change, with its cost.</p></details></div>
+    <div class="a-risk"><p class="label">Quality</p><details class="q"><summary class="body">Does an identity other than the author review every change?</summary><p class="small muted">A second identity reviews, and the author never approves. Build and tests run again outside the agent.</p></details></div>
+    <div class="a-risk"><p class="label">Architecture</p><details class="q"><summary class="body">Does a person hold the design, and is an agent's change to a protected path stopped before the push?</summary><p class="small muted">Agents take tickets, never direction. A lane owner holds the design. The push check refuses a protected path before the push.</p></details></div>
+    <div class="a-risk"><p class="label">Security</p><details class="q"><summary class="body">Could the agent push to the repository, or reach any host, while it wrote the code?</summary><p class="small muted">Controls below the model, in the run, in container mode: no repository token in the agent phase, egress by allowlist, a scan and a push check outside the agent.</p></details></div>
   </div>
   <div style="margin-top: 64px; display: flex; flex-direction: column; gap: 16px">
     <p class="label">One scenario, without Sveit and with it</p>
@@ -503,20 +503,23 @@
         <div class="c-col"><p class="h1">443</p><p class="small muted">is the only port out, to listed hosts only. Every connection is logged with its host and its size.</p></div>
       </div>
       <p class="caption">Container mode, the reference for every control. Native mode on macOS is weaker below the agent.</p>
-      <div class="acc" id="access">
-        <p class="label">What each part can reach</p>
+      <details class="acc">
+        <summary class="label">What each part can reach</summary>
+        <div class="acc-b" id="access">
         <table class="tb acc-t" role="table">
           <caption class="caption">This table describes container mode, the reference. Today Sveit runs on the studio's own hosts.</caption>
-          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Part</th><th scope="col" role="columnheader">Can read or write</th><th scope="col" role="columnheader">What leaves the host</th><th scope="col" role="columnheader">Where access is revoked</th></tr></thead>
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Part</th><th scope="col" role="columnheader">Can read or write</th><th scope="col" role="columnheader">What leaves the host</th><th scope="col" role="columnheader">How access ends</th></tr></thead>
           <tbody role="rowgroup">
-            <tr role="row"><th scope="row" role="rowheader">Code host</th><td role="cell" data-h="Can read or write">One app per identity, installed only on its lane's repositories. The manager's app reads contents and checks and writes pull requests. The dev's and qa's apps write contents and pull requests and read issues and checks. Each token covers one repository, one phase, at most an hour. No app can merge.</td><td role="cell" data-h="What leaves the host">The branch pushed in the finish phase, the pull request and its reviews.</td><td role="cell" data-h="Where access is revoked">On the code host: uninstalling the apps is the hard stop.</td></tr>
-            <tr role="row"><th scope="row" role="rowheader">Tracker</th><td role="cell" data-h="Can read or write">One Linear app user per identity, an app actor: issues, comments, agent sessions and links to pull requests. The tracker gets no code access: Linear's GitHub integration is not used.</td><td role="cell" data-h="What leaves the host">Comments, session activity and pull request links.</td><td role="cell" data-h="Where access is revoked" class="faint">Not covered here.</td></tr>
-            <tr role="row"><th scope="row" role="rowheader">Runner</th><td role="cell" data-h="Can read or write">Containers for each phase of a job. The agent phase holds the inference credential and no repository token, with protected paths read-only, and the whole tree read-only for the manager. The scan has no network.</td><td role="cell" data-h="What leaves the host">Only what passes the job's egress proxy, to listed hosts on port 443: the code host in prepare and finish, the model vendor and the role's list in the agent phase, and the lane's list in finish. Every connection is logged with its host and size.</td><td role="cell" data-h="Where access is revoked" class="faint">Not covered here.</td></tr>
-            <tr role="row"><th scope="row" role="rowheader">Model vendor</th><td role="cell" data-h="Can read or write">Only the agent phase holds the inference credential.</td><td role="cell" data-h="What leaves the host">The code and context the agent sends for inference, to the model vendor.</td><td role="cell" data-h="Where access is revoked" class="faint">Not covered here.</td></tr>
-            <tr role="row"><th scope="row" role="rowheader">Record</th><td role="cell" data-h="Can read or write">One record per change: ticket, identity and owner, commits, checks, approvals, merge and cost.</td><td role="cell" data-h="What leaves the host">Nothing. The record stays in the deployment.</td><td role="cell" data-h="Where access is revoked" class="faint">Not covered here.</td></tr>
+            <tr role="row"><th scope="row" role="rowheader">Code host</th><td role="cell" data-h="Can read or write">One app per identity, installed only on its lane's repositories. The manager's app reads contents and checks and writes pull requests. The dev's and qa's apps write contents and pull requests and read issues and checks. Each token covers one repository, one phase, at most an hour. No app can merge.</td><td role="cell" data-h="What leaves the host">The branch pushed in the finish phase, the pull request and its reviews.</td><td role="cell" data-h="How access ends">On the code host: uninstalling the apps is the hard stop.</td></tr>
+            <tr role="row"><th scope="row" role="rowheader">Tracker</th><td role="cell" data-h="Can read or write">One Linear app user per identity, an app actor: issues, comments, agent sessions and links to pull requests. The tracker gets no code access: Linear's GitHub integration is not used.</td><td role="cell" data-h="What leaves the host">Comments, session activity and pull request links.</td><td role="cell" data-h="How access ends"></td></tr>
+            <tr role="row"><th scope="row" role="rowheader">Runner</th><td role="cell" data-h="Can read or write">Containers for each phase of a job. The agent phase holds the inference credential and no repository token, with protected paths read-only, and the whole tree read-only for the manager. The scan has no network.</td><td role="cell" data-h="What leaves the host">Only what passes the job's egress proxy, to listed hosts on port 443: the code host in prepare and finish, the model vendor and the role's list in the agent phase, and the lane's list in finish. Every connection is logged with its host and size.</td><td role="cell" data-h="How access ends">When the job ends, the runner removes its containers, its network and its volume.</td></tr>
+            <tr role="row"><th scope="row" role="rowheader">Model vendor</th><td role="cell" data-h="Can read or write">Only the agent phase holds the inference credential.</td><td role="cell" data-h="What leaves the host">The code and context the agent sends for inference, to the model vendor.</td><td role="cell" data-h="How access ends"></td></tr>
+            <tr role="row"><th scope="row" role="rowheader">Record</th><td role="cell" data-h="Can read or write">One record per change: ticket, identity and owner, commits, checks, approvals, merge and cost.</td><td role="cell" data-h="What leaves the host">Nothing. The record stays in the deployment.</td><td role="cell" data-h="How access ends"></td></tr>
           </tbody>
         </table>
-      </div>
+        <p class="caption">How access to the tracker, the model vendor and the record ends is agreed in the pilot.</p>
+        </div>
+      </details>
     </div>
   </div>
 </section>
@@ -808,9 +811,9 @@
   </div>
 </footer>
 
-<script src="js/specimen.js?v=20261214-c1" defer></script>
-<script src="js/worlds.js?v=20261214-c1" defer></script>
-<script src="js/hero.js?v=20261214-c1" defer></script>
-<script src="js/blocks.js?v=20261214-c1" defer></script>
+<script src="js/specimen.js?v=20261214-d1" defer></script>
+<script src="js/worlds.js?v=20261214-d1" defer></script>
+<script src="js/hero.js?v=20261214-d1" defer></script>
+<script src="js/blocks.js?v=20261214-d1" defer></script>
 </body>
 </html>
