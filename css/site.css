@@ -726,6 +726,11 @@ html:not(.js) .lrow.on:hover td{background:var(--green-tint)}
   /* the record: the chosen reader's answer comes right after the choices, above the specimen */
   #record .split{row-gap:24px}
   #record .rec-ans{order:-1}
+  /* the four readers sit in a two by two grid of names; the chosen question and its answer come right under it */
+  .js #record [role="group"]>.js-only{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px !important}
+  #record .opt{grid-template-columns:14px minmax(0,1fr);column-gap:10px;align-content:start;padding:12px}
+  #record .opt i{grid-row:auto}
+  #record .opt .small{display:none}
 
   /* the work floor: the pause control and the stage mark sit on top of the floor */
   #work .panel{display:flex;flex-direction:column}

@@ -14,7 +14,8 @@
 
   /* each reader of the record has its own fragment: #record-client, #record-lead, #record-security, #record-auditor.
      Without scripts the static answers carry these ids. With scripts the page reads the fragment, selects that
-     reader and scrolls to the record; picking a reader rewrites the fragment in place, without a jump. */
+     reader and scrolls so that its question and the first line of its answer are on screen; picking a reader
+     rewrites the fragment in place, without a jump. */
   var READERS = ['client', 'lead', 'security', 'auditor'];
   function hashReader() {
     var m = /^#record-([a-z]+)$/.exec(location.hash || '');
@@ -24,6 +25,22 @@
     try { history.replaceState(history.state, '', location.pathname + location.search + '#record-' + k); } catch (e) {}
   }
   var startReader = hashReader();
+  /* where the chosen question and the first line of its answer sit, in page coordinates */
+  function answerSpot() {
+    var rec = document.getElementById('record'), q = rec && rec.querySelector('.rec-ans .h2'), a = rec && rec.querySelector('.rec-ans .body');
+    if (!q || !a || !q.getClientRects().length) return null;
+    var r = document.createRange(); r.selectNodeContents(a);
+    var line = r.getClientRects()[0] || a.getBoundingClientRect();
+    return { rec: rec, top: q.getBoundingClientRect().top + window.scrollY, bottom: line.bottom + window.scrollY };
+  }
+  /* on a phone, a reader picked by tap keeps the question and the first line of the answer on screen */
+  function fitAnswer() {
+    var at = answerSpot();
+    if (!at || !window.matchMedia || !window.matchMedia('(max-width:600px)').matches) return;
+    var top = at.top - window.scrollY, bottom = at.bottom - window.scrollY;
+    if (top < 8) window.scrollBy(0, top - 16);
+    else if (bottom > window.innerHeight - 8) window.scrollBy(0, Math.min(bottom - window.innerHeight + 24, top - 16));
+  }
   function Base() { this.props = {}; this.state = {}; }
   Base.prototype.setState = function (patch) {
     this.state = Object.assign({}, this.state, patch);
@@ -97,10 +114,11 @@ class Component extends Base {
         ['ticket', 'agentApproval', 'personApproval', 'checks']]
     };
     const cur = ASK[s.asker] || ASK.client;
+    const readerUrl = location.href.split('#')[0] + '#record-' + (ASK[s.asker] ? s.asker : 'client');
     const askers = Object.keys(ASK).map((k) => ({
       who: ASK[k][0], q: ASK[k][1], on: k === s.asker,
       cls: 'opt' + (k === s.asker ? ' on' : ''),
-      pick: () => { this.setState({ asker: k }); readerHash(k); }
+      pick: () => { this.pickReader(k); readerHash(k); this.reveal = true; }
     }));
     const askFields = SP.record.map((f) => ({ label: f.label, a: f.a, b: f.b, c: f.c, bc: bc(f), cls: 'rec-row' + (f.pilot ? ' dim' : cur[3].indexOf(f.key) >= 0 ? ' ok' : '') }));
 
@@ -147,9 +165,10 @@ class Component extends Base {
       askQ: cur[1],
       askA: cur[2],
       askSec: s.asker === 'security',
-      linkWord: s.linkCopied ? 'Copied' : 'Copy link',
-      linkSay: s.linkCopied ? 'Link copied' : '',
-      copyLink: () => this.copy('linkCopied', location.href.split('#')[0] + '#record-' + (ASK[s.asker] ? s.asker : 'client')),
+      /* "Copied" only while the copied address is the one of the reader on screen */
+      linkWord: s.linkCopied && s.linkCopied === readerUrl ? 'Copied' : 'Copy link',
+      linkSay: s.linkCopied && s.linkCopied === readerUrl ? 'Link copied' : '',
+      copyLink: () => this.copy('linkCopied', readerUrl),
       tryPush: () => this.attempt('push'),
       tries: this.rules().slice(1).map((r) => ({ label: r.label, pick: () => this.attempt(r.id) })),
       ledger: ledger,
@@ -229,8 +248,14 @@ class Component extends Base {
   copy(key, text) {
     const k = key || 'copied';
     this.cps = this.cps || {};
-    const done = () => { this.setState({ [k]: true }); clearTimeout(this.cps[k]); this.cps[k] = setTimeout(() => this.setState({ [k]: false }), 2000); };
+    const done = () => { this.setState({ [k]: text || true }); clearTimeout(this.cps[k]); this.cps[k] = setTimeout(() => this.setState({ [k]: false }), 2000); };
     try { navigator.clipboard.writeText(text || 'hello@sveit.org').then(done, () => {}); } catch (e) {}
+  }
+  /* a new reader clears the link's confirmation and its timer: the clipboard holds the previous reader's address */
+  pickReader(k) {
+    if (k === this.S().asker) return;
+    if (this.cps) clearTimeout(this.cps.linkCopied);
+    this.setState({ asker: k, linkCopied: false });
   }
 
   /* ---------- troop and product in every block ---------- */
@@ -589,6 +614,7 @@ class Component extends Base {
     var k = comp.keep;
     comp.keep = null;
     if (k && k.el.isConnected) { var d = k.el.getBoundingClientRect().top - k.top; if (Math.abs(d) > 1) window.scrollBy(0, d); }
+    if (comp.reveal) { comp.reveal = false; fitAnswer(); }
   }
   schedule = function () { if (!pending) { pending = true; (window.requestAnimationFrame || setTimeout)(render); } };
   render();
@@ -597,7 +623,19 @@ class Component extends Base {
   Array.prototype.forEach.call(document.querySelectorAll('[data-js-focus][tabindex="-1"]'), function (el) { el.removeAttribute('tabindex'); });
   /* land on the record; once fonts and images settle, land again only if the reader has not moved since */
   var landedAt = null;
-  function land() { var rec = document.getElementById('record'); if (rec) { rec.scrollIntoView(); landedAt = window.scrollY; } }
+  /* the highest of the record's top, the choices and the answer itself that still shows the chosen question and the
+     first line of its answer inside the screen */
+  function land() {
+    var at = answerSpot();
+    if (!at) return;
+    var group = at.rec.querySelector('[role="group"]'), ans = at.rec.querySelector('.rec-ans');
+    var tops = [at.rec, group, ans].filter(Boolean).map(function (el, i) { return el.getBoundingClientRect().top + window.scrollY - (i ? 16 : 0); });
+    tops.push(at.top - 16);
+    var y = tops[tops.length - 1];
+    for (var i = 0; i < tops.length; i++) if (at.bottom - tops[i] <= window.innerHeight - 8 && tops[i] <= at.top) { y = tops[i]; break; }
+    window.scrollTo(0, Math.max(0, Math.round(y)));
+    landedAt = window.scrollY;
+  }
   function settle() { if (hashReader() && landedAt !== null && Math.abs(window.scrollY - landedAt) < 2) land(); }
   if (startReader) {
     land();
@@ -607,8 +645,9 @@ class Component extends Base {
   window.addEventListener('hashchange', function () {
     var k = hashReader();
     if (!k) return;
-    comp.setState({ asker: k });
-    land();
+    comp.pickReader(k);
+    /* land once the new answer is drawn */
+    (window.requestAnimationFrame || setTimeout)(function () { (window.requestAnimationFrame || setTimeout)(land); });
   });
   skin();
   document.addEventListener('sveit:world', skin);
