@@ -153,7 +153,7 @@ class Component extends Base {
       inl: !!s.eLow && r.id === sel.id,
       x: s.eLow && r.id === sel.id ? selFields : [],
       actCls: 'act ' + (tone[r.act] || ''),
-      pick: (e) => { this.hold(e); this.setState({ selRow: r, eLow: true }); }
+      pick: (e) => { this.hold(e); this.picked = true; if (this.reHold) this.reHold(); this.setState({ selRow: r, eLow: true }); }
     }));
     const selIn = rows.some((r) => r.id === sel.id);
     return {
@@ -196,22 +196,34 @@ class Component extends Base {
       this.ev(d.identity, d.action, d.ticket, d.refs);
       this.bump();
     });
-    /* the ledger holds still while a pointer is over it or focus is inside it, so the row a reader looks at is the
-       row they pick; events that arrive meanwhile are kept and added once pointer and focus have left */
+    /* the ledger holds still while a pointer is over it or its open detail, while focus is inside it, and, once a
+       reader has picked a row, for as long as the ledger is on screen; so the row a reader looks at is the row they
+       pick, and a picked row stays where it was tapped. Events that arrive meanwhile are kept and added at once
+       when none of these holds any more */
     this.held = false;
+    this.picked = false;
     const lw = root.querySelector('#controls .lwrap');
+    const panel = document.getElementById('ledger-sel');
     if (lw) {
-      let over = false, inside = false;
+      const zones = [lw].concat(panel ? [panel] : []);
+      const over = new Set();
+      let inside = false, inView = false;
       const hold = () => {
-        const h = over || inside;
+        const h = over.size > 0 || inside || (this.picked && inView);
         if (h === this.held) return;
         this.held = h;
         if (!h && this.late) this.bump();
       };
-      lw.addEventListener('pointerenter', () => { over = true; hold(); });
-      lw.addEventListener('pointerleave', () => { over = false; hold(); });
-      lw.addEventListener('focusin', () => { inside = true; hold(); });
-      lw.addEventListener('focusout', (e) => { inside = !!(e.relatedTarget && lw.contains(e.relatedTarget)); hold(); });
+      this.reHold = hold;
+      zones.forEach((z) => {
+        z.addEventListener('pointerenter', () => { over.add(z); hold(); });
+        z.addEventListener('pointerleave', () => { over.delete(z); hold(); });
+        z.addEventListener('focusin', () => { inside = true; hold(); });
+        z.addEventListener('focusout', (e) => { inside = !!(e.relatedTarget && zones.some((x) => x.contains(e.relatedTarget))); hold(); });
+      });
+      if (window.IntersectionObserver) {
+        new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; hold(); }).observe(lw);
+      } else inView = true;
     }
     const themeBtn = document.getElementById('ctl-theme');
     if (themeBtn) themeBtn.addEventListener('click', () => setTimeout(() => this.setState({ themeTick: Date.now() }), 0));
