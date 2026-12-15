@@ -329,10 +329,6 @@ class Component extends Base {
       const s = this.S();
       const next = {};
       this.beat++;
-      if (s.svAuto && this.beat % 9 === 0) {
-        next.sv = !s.sv;
-        if (s.sv) next.risk = { a: 'q', q: 'r', r: 's', s: 'a' }[s.risk];
-      }
       if (s.wplay) {
         if (s.sub >= 6) { next.act = (s.act + 1) % 6; next.prev = s.act; next.sub = 0; if (s.wkSay) next.wkSay = ''; }
         else next.sub = s.sub + 1;
@@ -681,6 +677,7 @@ class Component extends Base {
     comp.keep = null;
     if (k && k.el.isConnected) { var d = k.el.getBoundingClientRect().top - k.top; if (Math.abs(d) > 1) window.scrollBy(0, d); }
     if (comp.reveal) { comp.reveal = false; fitAnswer(); }
+    if (comp.fx) { var fx = comp.fx; comp.fx = null; fx(); }
   }
   /* a new event enters the ledger with a short movement, so a reader sees the list shift: each row that was there
      slides from where its event stood, and a new row comes in from above. The rows are reused as events arrive, so
@@ -709,8 +706,138 @@ class Component extends Base {
       }
     });
   }
+  /* ---------- four blocks that switch on their own ----------
+     Record's readers, Problem's scenario, the parts of the Controls diagram and the troop builder each take a step
+     about every 5 s, with a short fade of what changed. A block steps only while it is on screen, never under a hand
+     (a mouse or pen over it, keyboard focus inside it, or within 5 s of a touch that started there), and stops for
+     good once the reader picks anything in it: the reader's choice then stays. A step never moves the page: each
+     block's changing parts keep the height of their tallest state (measured once, and again when the width changes).
+     A step says nothing to assistive technology; the status lines stay for a person's own picks. Under reduced
+     motion nothing steps. A landing on a reader's address keeps that reader: Record does not step. */
+  function autoSetup() {
+    var STEP = 5000, TICK = 250;
+    var RISKS = { a: 'q', q: 'r', r: 's', s: 'a' };
+    var PARTS = Array.prototype.map.call(root.querySelectorAll('#controls .dcard[data-n]'), function (b) { return b.getAttribute('data-n'); });
+    var READERS4 = ['client', 'lead', 'security', 'auditor'];
+    var base = comp.S().lanes;
+    /* the troop: one lane leaves (the identity table follows), its dev jobs grow, it runs native, then the default
+       comes back. No state adds a lane, so the reserved height stays close to the default's */
+    var TROOP = [
+      { lanes: base, mode: 'container' },
+      { lanes: Object.assign({}, base, { web: 0 }), mode: 'container' },
+      { lanes: Object.assign({}, base, { web: 0, api: base.api + 1 }), mode: 'container' },
+      { lanes: Object.assign({}, base, { web: 0, api: base.api + 1 }), mode: 'native' }
+    ];
+    var probSplit = (root.querySelector('#problem .stage') || root).closest('.split');
+    var troSplit = root.querySelector('#troop .split');
+    var blocks = [
+      { key: 'record', watch: root.querySelector('#record .split'), zone: root.querySelector('#record'), off: !!startReader,
+        boxes: [root.querySelector('#record .rec-ans')],
+        states: READERS4.map(function (k) { return { asker: k }; }),
+        next: function (s) { return { asker: READERS4[(READERS4.indexOf(s.asker) + 1) % 4], linkCopied: false }; },
+        fade: ['#record .rec-ans .h2', '#record .rec-ans .body', '#record .panel dl'] },
+      { key: 'problem', watch: probSplit && probSplit.parentElement, zone: root.querySelector('#problem'),
+        boxes: probSplit ? Array.prototype.slice.call(probSplit.children) : [],
+        states: ['a', 'q', 'r', 's'].reduce(function (a, r) { return a.concat([{ risk: r, sv: false }, { risk: r, sv: true }]); }, []),
+        next: function (s) { return s.sv ? { sv: false, risk: RISKS[s.risk] } : { sv: true }; },
+        fade: ['#problem .stage:not(.hide)', '#problem .split .h3', '#problem .split .panel dl', '#problem .split .status'] },
+      /* on phones the diagram's box is display: contents; its parts and the detail panel are what is watched */
+      { key: 'controls', watch: Array.prototype.slice.call(root.querySelectorAll('#controls .dcard, #dg-detail')), zone: root.querySelector('#controls'),
+        boxes: [document.getElementById('dg-detail')],
+        states: [{}].concat(PARTS.map(function (k) { return { node: k, blk: null, tok: false }; })),
+        next: function (s) { var i = s.blk || s.tok ? -1 : PARTS.indexOf(s.node); return { node: PARTS[(i + 1) % PARTS.length], blk: null, tok: false }; },
+        fade: ['#dg-detail > *'] },
+      { key: 'troop', watch: troSplit, zone: root.querySelector('#troop'),
+        boxes: troSplit ? Array.prototype.slice.call(troSplit.children) : [],
+        states: TROOP,
+        next: function (s) {
+          var i = -1;
+          TROOP.forEach(function (t, j) { if (JSON.stringify(t.lanes) === JSON.stringify(s.lanes) && t.mode === s.mode) i = j; });
+          var t = TROOP[(i + 1) % TROOP.length];
+          return { lanes: t.lanes, mode: t.mode };
+        },
+        fade: ['#troop .tro', '#troop .tro-ids', '#troop .split .h2', '#troop .split .data', '#troop [data-b="text:modeNote"]'] }
+    ].map(function (b) { b.watch = [].concat(b.watch || []).filter(Boolean); return b; })
+      .filter(function (b) { return b.watch.length && b.zone; });
+
+    /* each block's changing parts keep the height of the tallest state: every state is drawn once, in the same task,
+       before the screen is painted, and put back */
+    function reserve() {
+      var keep = Object.assign({}, comp.state), y = window.scrollY;
+      blocks.forEach(function (b) {
+        b.boxes.forEach(function (el) { el.style.minHeight = ''; });
+        var max = b.boxes.map(function () { return 0; });
+        b.states.forEach(function (st) {
+          comp.state = Object.assign({}, keep, st);
+          apply(top, comp.renderVals());
+          b.boxes.forEach(function (el, i) { max[i] = Math.max(max[i], el.getBoundingClientRect().height); });
+        });
+        comp.state = keep;
+        apply(top, comp.renderVals());
+        b.boxes.forEach(function (el, i) { el.style.minHeight = Math.ceil(max[i]) + 'px'; el.classList.add('auto-box'); });
+      });
+      if (window.scrollY !== y) window.scrollTo(0, y);
+    }
+    reserve();
+    var lastW = window.innerWidth, rt = 0;
+    window.addEventListener('resize', function () {
+      if (window.innerWidth === lastW) return;
+      lastW = window.innerWidth; clearTimeout(rt); rt = setTimeout(reserve, 150);
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserve);
+
+    function fade(b) {
+      if (still.matches) return;
+      b.fade.forEach(function (sel) {
+        Array.prototype.forEach.call(root.querySelectorAll(sel), function (el) {
+          if (el.animate && el.getClientRects().length) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+        });
+      });
+    }
+
+    function start() {
+      if (still.matches || !window.IntersectionObserver) return;
+      blocks.forEach(function (b) {
+        if (b.off) return;
+        var vis = new Set(), over = new Set(), inside = false, touched = false, tt = 0, done = false;
+        b.elapsed = 0;
+        var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) vis.add(e.target); else vis.delete(e.target); }); }, { threshold: 0 });
+        /* the hold is the part that switches; a pick anywhere in the section ends the steps */
+        var within = function (el) { return !!el && b.watch.some(function (w) { return w.contains(el); }); };
+        var kbd = function (el) { try { return el.matches(':focus-visible'); } catch (x) { return true; } };
+        var lift = function (e) { if (e.pointerType === 'touch') { clearTimeout(tt); tt = setTimeout(function () { touched = false; }, 5000); } };
+        b.watch.forEach(function (z) {
+          io.observe(z);
+          z.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') over.add(z); });
+          z.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') over.delete(z); });
+          z.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') { touched = true; clearTimeout(tt); } });
+          z.addEventListener('pointerup', lift);
+          z.addEventListener('pointercancel', lift);
+          z.addEventListener('focusin', function (e) { inside = kbd(e.target); });
+          z.addEventListener('focusout', function (e) { inside = within(e.relatedTarget) && kbd(e.relatedTarget); });
+          z.addEventListener('keydown', function () { if (within(document.activeElement)) inside = true; });
+        });
+        /* a pick of any kind ends the block's own steps: the reader's choice stays */
+        var stop = function (e) { if (e.isTrusted) done = true; };
+        b.zone.addEventListener('click', stop, true);
+        b.zone.addEventListener('input', stop, true);
+        b.timer = setInterval(function () {
+          if (done) { clearInterval(b.timer); return; }
+          if (!vis.size || over.size || inside || touched || document.hidden) return;
+          b.elapsed += TICK;
+          if (b.elapsed < STEP) return;
+          b.elapsed = 0;
+          b.steps = (b.steps || 0) + 1;
+          comp.fx = function () { fade(b); };
+          comp.setState(b.next(comp.S()));
+        }, TICK);
+      });
+    }
+    return { start: start, reserve: reserve, blocks: blocks };
+  }
   schedule = function () { if (!pending) { pending = true; (window.requestAnimationFrame || setTimeout)(render); } };
   render();
+  var autoBlocks = autoSetup();
   /* parts that only act with scripts stay visible without them, out of the tab order (tabindex="-1", marked
      data-js-focus); now that they act, they take focus as any button does */
   Array.prototype.forEach.call(document.querySelectorAll('[data-js-focus][tabindex="-1"]'), function (el) { el.removeAttribute('tabindex'); });
@@ -745,6 +872,7 @@ class Component extends Base {
   skin();
   document.addEventListener('sveit:world', skin);
   comp.componentDidMount();
+  autoBlocks.start();
 })();
 
 /* Shorter on phones: the access table in Limits and the four explanations in Problem are native disclosures, closed
