@@ -794,7 +794,7 @@ html:not(.js) .lrow.on:hover td{background:var(--green-tint)}
   .ltab,.ltab tbody,.ltab tr,.ltab td{display:block;width:auto}
   .ltab{min-width:0}
   .ltab thead{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-  .ltab tr.lrow{display:grid;grid-template-columns:max(56px, calc(6ch + 12px)) auto minmax(0,1fr);grid-template-areas:"t e k" "t w w" "t d d";column-gap:12px;row-gap:2px;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+  .ltab tr.lrow{display:grid;grid-template-columns:minmax(max(56px, calc(8ch + 12px)), max-content) auto minmax(0,1fr);grid-template-areas:"t e k" "t w w" "t d d";column-gap:12px;row-gap:2px;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
   .ltab tr.lrow:last-child{border-bottom:0}
   .ltab td,.ltab td:first-child,.ltab td:last-child{height:auto;padding:0;border-bottom:0;white-space:normal;overflow:visible;overflow-wrap:anywhere;background:none !important}
   .ltab td:nth-child(1){grid-area:t;display:flex}
@@ -802,7 +802,8 @@ html:not(.js) .lrow.on:hover td{background:var(--green-tint)}
   .ltab td:nth-child(3){grid-area:e}
   .ltab td:nth-child(4){grid-area:k}
   .ltab td:nth-child(5){grid-area:d}
-  /* the time keeps six characters on one line (+12:50, +99:59) beside the tap target */
+  /* the time stays on one line beside the tap target: the column holds the clock's longest usual form, +9:59:59,
+     and grows for a longer one rather than run into the event */
   .page button.lbtn{align-items:flex-start;min-height:44px;height:100%;padding:0 0 0 12px;white-space:nowrap}
   .lrow:hover{background:var(--surface)}
   .lrow.on,.lrow.on:hover{background:var(--green-tint)}
