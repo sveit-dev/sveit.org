@@ -69,7 +69,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/FragmentMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/FamiljenGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=20261214-r3a">
+<link rel="stylesheet" href="css/site.css?v=20261215-r4">
 <script>document.documentElement.className+=' js';(function(){try{var t=localStorage.getItem('sveit-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 </head>
 <body>
@@ -226,7 +226,6 @@
       <h2 class="h1">Four people ask. One record answers.</h2>
       <p class="lead muted">For a team that delivers agent-written code under contract, whose client asks who approved a change. The record says what was asked, who did it, who approved it and what it cost, and it reads the same to everyone who asks.</p>
       <p class="body">Sveit is self-hosted, works with GitHub, Linear and any vendor's agent, and today runs on the studio's own hosts.</p>
-      <p class="caption">The record here is a specimen. The identities and figures are illustrative.</p>
     </div>
   </div>
   <div class="split" style="grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 32px; margin-top: 64px">
@@ -241,10 +240,10 @@
         <button data-static class="opt" type="button" aria-pressed="false" data-b="class:a.cls; aria-pressed:a.on; click:a.pick"><i></i><span class="body strong" data-b="text:a.who">The security reviewer</span><span class="small muted" data-b="text:a.q">Who held the token and what could it reach?</span></button>
         <button data-static class="opt" type="button" aria-pressed="false" data-b="class:a.cls; aria-pressed:a.on; click:a.pick"><i></i><span class="body strong" data-b="text:a.who">The auditor or supervisor</span><span class="small muted" data-b="text:a.q">Who requested it, who approved it, what was tested?</span></button>
       </div>
-      <div class="ask-s nojs" id="record-client"><p class="body strong">The client, by contract</p><p class="small muted">Did a person approve and merge this change?</p><p class="body">Yes, says today's record: nord-api-manager, an agent, approved as one of two at 13:58 UTC. k.vale, a person, approved at 14:06 UTC and merged at 14:09 UTC. The rules Sveit sets on the code host require a person's approval and let only people merge.</p></div>
-      <div class="ask-s nojs" id="record-lead"><p class="body strong">The engineering lead, after an incident</p><p class="small muted">Which change, whose agent, what did it cost?</p><p class="body">From today's record: NRD-144, written by nord-api-dev, whose standing owner is k.vale. It cost USD 1.84.</p></div>
-      <div class="ask-s nojs" id="record-security"><p class="body strong">The security reviewer</p><p class="small muted">Who held the token and what could it reach?</p><p class="body">Today's record names the identity, nord-api-dev, and the checks: the scan and the push check ran outside the agent and passed. Tokens and connections are not in it. Token scope is Sveit's policy for every job: prepare gets a token for this one repository that lives at most an hour, the agent phase holds none, the scan none, and finish a fresh one, for this repository and at most an hour. In container mode, as for this change, the agent phase reaches only the model vendor and the role's list, on port 443. The egress log holds each connection with its host and size.</p><a class="lnk small" href="#limits" style="align-self: flex-start">The limits: what an agent holds, and for how long</a></div>
-      <div class="ask-s nojs" id="record-auditor"><p class="body strong">The auditor or supervisor</p><p class="small muted">Who requested it, who approved it, what was tested?</p><p class="body">Requested: ticket NRD-144, in the tracker and today's record. A requester field arrives in the pilot release. Approved, in the record: nord-api-manager, an agent, one of two, and k.vale, a person. Tested: the secret scan, the push check and 14 required checks.</p></div>
+      <div class="ask-s nojs" id="record-client"><p class="caption rec-note">The record here is a specimen. The identities and figures are illustrative.</p><p class="body strong">The client, by contract</p><p class="small muted">Did a person approve and merge this change?</p><p class="body">Yes, says today's record: nord-api-manager, an agent, approved as one of two at 13:58 UTC. k.vale, a person, approved at 14:06 UTC and merged at 14:09 UTC. The rules Sveit sets on the code host require a person's approval and let only people merge.</p></div>
+      <div class="ask-s nojs" id="record-lead"><p class="caption rec-note">The record here is a specimen. The identities and figures are illustrative.</p><p class="body strong">The engineering lead, after an incident</p><p class="small muted">Which change, whose agent, what did it cost?</p><p class="body">From today's record: NRD-144, written by nord-api-dev, whose standing owner is k.vale. It cost USD 1.84.</p></div>
+      <div class="ask-s nojs" id="record-security"><p class="caption rec-note">The record here is a specimen. The identities and figures are illustrative.</p><p class="body strong">The security reviewer</p><p class="small muted">Who held the token and what could it reach?</p><p class="body">Today's record names the identity, nord-api-dev, and the checks: the scan and the push check ran outside the agent and passed. Tokens and connections are not in it. Token scope is Sveit's policy for every job: prepare gets a token for this one repository that lives at most an hour, the agent phase holds none, the scan none, and finish a fresh one, for this repository and at most an hour. In container mode, as for this change, the agent phase reaches only the model vendor and the role's list, on port 443. The egress log holds each connection with its host and size.</p><a class="lnk small" href="#limits" style="align-self: flex-start">The limits: what an agent holds, and for how long</a></div>
+      <div class="ask-s nojs" id="record-auditor"><p class="caption rec-note">The record here is a specimen. The identities and figures are illustrative.</p><p class="body strong">The auditor or supervisor</p><p class="small muted">Who requested it, who approved it, what was tested?</p><p class="body">Requested: ticket NRD-144, in the tracker and today's record. A requester field arrives in the pilot release. Approved, in the record: nord-api-manager, an agent, one of two, and k.vale, a person. Tested: the secret scan, the push check and 14 required checks.</p></div>
     </div>
     <div style="display: flex; flex-direction: column; gap: 24px">
       <div class="panel">
@@ -271,6 +270,7 @@
       <div class="js-only rec-ans" style="display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 1px solid var(--ink)">
         <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between"><p class="label">The record answers</p><button class="btn btn-ghost btn-md" type="button" style="min-width: 112px" data-b="click:copyLink; text:linkWord">Copy link</button></div>
         <p class="sr-only" role="status" aria-live="polite" data-b="text:linkSay"></p>
+        <p class="caption rec-note">The record here is a specimen. The identities and figures are illustrative.</p>
         <p class="h2" data-b="text:askQ">Did a person approve and merge this change?</p>
         <p class="body muted" data-b="text:askA">Yes, says today's record: nord-api-manager, an agent, approved as one of two at 13:58 UTC. k.vale, a person, approved at 14:06 UTC and merged at 14:09 UTC. The rules Sveit sets on the code host require a person's approval and let only people merge.</p>
         <a data-if="askSec" class="lnk small" href="#limits" style="align-self: flex-start" hidden>The limits: what an agent holds, and for how long</a>
@@ -812,9 +812,9 @@
   </div>
 </footer>
 
-<script src="js/specimen.js?v=20261214-r3a" defer></script>
-<script src="js/worlds.js?v=20261214-r3a" defer></script>
-<script src="js/hero.js?v=20261214-r3a" defer></script>
-<script src="js/blocks.js?v=20261214-r3a" defer></script>
+<script src="js/specimen.js?v=20261215-r4" defer></script>
+<script src="js/worlds.js?v=20261215-r4" defer></script>
+<script src="js/hero.js?v=20261215-r4" defer></script>
+<script src="js/blocks.js?v=20261215-r4" defer></script>
 </body>
 </html>
