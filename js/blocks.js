@@ -336,6 +336,10 @@ class Component extends Base {
       this.setState(next);
     }, 600);
   }
+  autoVal(k) {
+    const a = (this.S().auto || {})[k];
+    return { word: a && a.run ? 'Pause' : 'Play', off: a && a.shown ? null : '', toggle: () => { if (this.autoToggle) this.autoToggle(k); } };
+  }
   optUnmount() { clearInterval(this.wk); Object.keys(this.cps || {}).forEach((k) => clearTimeout(this.cps[k])); clearTimeout(this.bt); }
   attempt(kind) {
     const r = this.rule(kind);
@@ -491,6 +495,9 @@ class Component extends Base {
       wkWord: s.wplay ? 'Pause' : 'Play',
       wkToggle: () => this.setState({ wplay: !s.wplay }),
 
+      /* each block that switches on its own has a Pause/Play control: Pause while it steps, Play once paused or after a
+         pick (Play then steps on from the reader's choice); hidden only where nothing steps (reduced motion) */
+      autoRec: this.autoVal('record'), autoProb: this.autoVal('problem'), autoCtl: this.autoVal('controls'), autoTro: this.autoVal('troop'),
       dg: dg,
       ctlCls: 'band wrap' + (s.dAt && s.dAt !== 'rule' ? ' d-' + s.dAt : '') + (s.eLow ? ' e-low' + (v.selIn ? ' e-row' : '') : ''),
       say: s.say || '',
@@ -708,14 +715,15 @@ class Component extends Base {
   }
   /* ---------- four blocks that switch on their own ----------
      Record's readers, Problem's scenario, the parts of the Controls diagram and the troop builder each take a step
-     about every 5 s, with a short fade of what changed. A block steps only while it is on screen, never under a hand
+     about every 8 s, with a short fade of what changed. Each has a Pause/Play control beside it. A block steps only while it is on screen, never under a hand
      (a mouse or pen over it, keyboard focus inside it, or within 5 s of a touch that started there), and stops for
-     good once the reader picks anything in it: the reader's choice then stays. A step never moves the page: each
+     good once the reader picks anything in it: the reader's choice then stays, and the control reads Play; Play steps
+     on from that choice. A step never moves the page: each
      block's changing parts keep the height of their tallest state (measured once, and again when the width changes).
      A step says nothing to assistive technology; the status lines stay for a person's own picks. Under reduced
      motion nothing steps. A landing on a reader's address keeps that reader: Record does not step. */
   function autoSetup() {
-    var STEP = 5000, TICK = 250;
+    var STEP = 8000, TICK = 250;
     var RISKS = { a: 'q', q: 'r', r: 's', s: 'a' };
     var PARTS = Array.prototype.map.call(root.querySelectorAll('#controls .dcard[data-n]'), function (b) { return b.getAttribute('data-n'); });
     var READERS4 = ['client', 'lead', 'security', 'auditor'];
@@ -766,7 +774,8 @@ class Component extends Base {
       var keep = Object.assign({}, comp.state), y = window.scrollY;
       blocks.forEach(function (b) {
         b.boxes.forEach(function (el) { el.style.minHeight = ''; });
-        var max = b.boxes.map(function () { return 0; });
+        /* the state on screen counts too: after a pick it may be one the reader made, taller than any step */
+        var max = b.boxes.map(function (el) { return el.getBoundingClientRect().height; });
         b.states.forEach(function (st) {
           comp.state = Object.assign({}, keep, st);
           apply(top, comp.renderVals());
@@ -778,6 +787,22 @@ class Component extends Base {
       });
       if (window.scrollY !== y) window.scrollTo(0, y);
     }
+    var ui = {};
+    blocks.forEach(function (b) { ui[b.key] = { shown: !still.matches && !!window.IntersectionObserver, run: !b.off && !still.matches && !!window.IntersectionObserver }; });
+    comp.state = Object.assign({}, comp.state, { auto: ui });
+    apply(top, comp.renderVals());
+    function show(b) {
+      var a = Object.assign({}, comp.S().auto);
+      a[b.key] = { shown: a[b.key].shown, run: !b.done && !b.paused };
+      comp.setState({ auto: a });
+    }
+    comp.autoToggle = function (k) {
+      var b = blocks.filter(function (x) { return x.key === k; })[0];
+      if (!b) return;
+      if (!b.done && !b.paused) b.paused = true;
+      else { b.paused = false; b.done = false; b.elapsed = 0; reserve(); }
+      show(b);
+    };
     reserve();
     var lastW = window.innerWidth, rt = 0;
     window.addEventListener('resize', function () {
@@ -798,8 +823,8 @@ class Component extends Base {
     function start() {
       if (still.matches || !window.IntersectionObserver) return;
       blocks.forEach(function (b) {
-        if (b.off) return;
-        var vis = new Set(), over = new Set(), inside = false, touched = false, tt = 0, done = false;
+        var vis = new Set(), over = new Set(), inside = false, touched = false, tt = 0;
+        b.done = !!b.off; b.paused = false;
         b.elapsed = 0;
         var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) vis.add(e.target); else vis.delete(e.target); }); }, { threshold: 0 });
         /* the hold is the part that switches; a pick anywhere in the section ends the steps */
@@ -818,11 +843,14 @@ class Component extends Base {
           z.addEventListener('keydown', function () { if (within(document.activeElement)) inside = true; });
         });
         /* a pick of any kind ends the block's own steps: the reader's choice stays */
-        var stop = function (e) { if (e.isTrusted) done = true; };
+        var stop = function (e) {
+          if (!e.isTrusted || (e.target.closest && e.target.closest('.auto-pz')) || b.done) return;
+          b.done = true; show(b);
+        };
         b.zone.addEventListener('click', stop, true);
         b.zone.addEventListener('input', stop, true);
         b.timer = setInterval(function () {
-          if (done) { clearInterval(b.timer); return; }
+          if (b.done || b.paused) return;
           if (!vis.size || over.size || inside || touched || document.hidden) return;
           b.elapsed += TICK;
           if (b.elapsed < STEP) return;

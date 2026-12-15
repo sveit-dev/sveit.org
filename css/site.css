@@ -888,3 +888,5 @@ details.q>summary:focus-visible,details.acc>summary:focus-visible{outline:2px so
 /* a block that switches on its own keeps its parts in a box of fixed height (blocks.js); what moves inside that box
    is never a scroll anchor, so the browser anchors on the box and the page does not follow a step */
 .auto-box>*{overflow-anchor:none}
+/* the Pause/Play control of a block that switches on its own: the Work floor's control, 44 px at every width */
+.page button.auto-pz{height:44px;min-width:76px;flex:none}

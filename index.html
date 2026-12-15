@@ -69,7 +69,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/FragmentMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/FamiljenGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=20261215-r5">
+<link rel="stylesheet" href="css/site.css?v=20261215-r5b">
 <script>document.documentElement.className+=' js';(function(){try{var t=localStorage.getItem('sveit-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 </head>
 <body>
@@ -268,7 +268,7 @@
       </div>
       <p class="caption">Both approvals stood on the merged commit: the ruleset Sveit sets on the code host dismisses an approval when a later push arrives. Recording each approval with its commit arrives in the pilot release. A specimen: the identities and figures are illustrative.</p>
       <div class="js-only rec-ans" style="display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 1px solid var(--ink)">
-        <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between"><p class="label">The record answers</p><button class="btn btn-ghost btn-md" type="button" style="min-width: 112px" data-b="click:copyLink; text:linkWord">Copy link</button></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between"><p class="label">The record answers</p><span style="display: flex; gap: 8px"><button class="btn btn-ghost btn-md auto-pz js-only" type="button" data-b="click:autoRec.toggle; text:autoRec.word; hidden:autoRec.off">Pause</button><button class="btn btn-ghost btn-md" type="button" style="min-width: 112px" data-b="click:copyLink; text:linkWord">Copy link</button></span></div>
         <p class="sr-only" role="status" aria-live="polite" data-b="text:linkSay"></p>
         <p class="caption rec-note">The record here is a specimen. The identities and figures are illustrative.</p>
         <p class="h2" data-b="text:askQ">Did a person approve and merge this change?</p>
@@ -448,7 +448,7 @@
         <button data-static class="tab" type="button" aria-pressed="false" data-b="class:k.cls; aria-pressed:k.on; click:k.pick; text:k.name">Architecture, another attempt</button>
         <button data-static class="tab" type="button" aria-pressed="false" data-b="class:k.cls; aria-pressed:k.on; click:k.pick; text:k.name">Security</button>
       </div>
-      <span class="seg js-only" role="group" aria-label="With or without Sveit"><button class="on" type="button" aria-pressed="true" data-b="class:woCls; aria-pressed:isWo; click:pickWo">Without Sveit</button><button class="" type="button" aria-pressed="false" data-b="class:wiCls; aria-pressed:isWi; click:pickWi">With Sveit</button></span>
+      <span class="seg js-only" role="group" aria-label="With or without Sveit"><button class="on" type="button" aria-pressed="true" data-b="class:woCls; aria-pressed:isWo; click:pickWo">Without Sveit</button><button class="" type="button" aria-pressed="false" data-b="class:wiCls; aria-pressed:isWi; click:pickWi">With Sveit</button></span><button class="btn btn-ghost btn-md auto-pz js-only" type="button" data-b="click:autoProb.toggle; text:autoProb.word; hidden:autoProb.off">Pause</button>
     </div>
     <div class="split" style="grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: 24px; row-gap: 24px">
       <div class="is-without" style="display: flex; flex-direction: column; gap: 16px" data-b="class:pbCls">
@@ -533,6 +533,7 @@
     <span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
       <span class="label" style="margin-right: 8px; flex: 0 0 100%">One rule, in container mode. The dev agent tries to push to main</span>
       <button class="btn btn-ghost btn-md" type="button" data-b="click:tryPush">Push to main</button>
+      <button class="btn btn-ghost btn-md auto-pz js-only" type="button" data-b="click:autoCtl.toggle; text:autoCtl.word; hidden:autoCtl.off">Pause</button>
     </span>
     <details class="more">
       <summary>Eight more rules, and the token's path</summary>
@@ -658,7 +659,7 @@
         <p class="caption" data-b="text:modeNote">Container mode is the reference for every control.</p>
       </div>
       <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 1px solid var(--ink)">
-        <p class="label">What Sveit sets up</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between"><p class="label">What Sveit sets up</p><button class="btn btn-ghost btn-md auto-pz js-only" type="button" data-b="click:autoTro.toggle; text:autoTro.word; hidden:autoTro.off">Pause</button></div>
         <p class="h2"><span data-b="text:nLanes">2 lanes</span>, <span data-b="text:nIdent">6 identities</span></p>
         <p class="data muted" data-b="text:nDev">3 dev jobs in parallel</p>
         <p class="small muted">Each identity is its own app on the code host and its own user in the tracker, with a standing owner.</p>
@@ -812,9 +813,9 @@
   </div>
 </footer>
 
-<script src="js/specimen.js?v=20261215-r5" defer></script>
-<script src="js/worlds.js?v=20261215-r5" defer></script>
-<script src="js/hero.js?v=20261215-r5" defer></script>
-<script src="js/blocks.js?v=20261215-r5" defer></script>
+<script src="js/specimen.js?v=20261215-r5b" defer></script>
+<script src="js/worlds.js?v=20261215-r5b" defer></script>
+<script src="js/hero.js?v=20261215-r5b" defer></script>
+<script src="js/blocks.js?v=20261215-r5b" defer></script>
 </body>
 </html>
