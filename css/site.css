@@ -660,7 +660,7 @@ html:not(.js) .lrow.on:hover td{background:var(--green-tint)}
 .js #work .strip:has(> .hit:nth-of-type(4):is(:hover,:focus-visible)) > .sl:nth-of-type(4),
 .js #work .strip:has(> .hit:nth-of-type(5):is(:hover,:focus-visible)) > .sl:nth-of-type(5){color:var(--ink);text-decoration-thickness:2px}
 /* the controls: eight more rules and the token's path, folded under one rule */
-.more summary{display:inline-flex;align-items:center;height:40px;padding:0 16px;border:1px solid var(--rule-strong);border-radius:0;font-family:var(--mono);font-size:13px;line-height:20px;color:var(--ink);list-style:none;cursor:pointer}
+.more summary{display:inline-flex;align-items:center;height:44px;padding:0 16px;border:1px solid var(--rule-strong);border-radius:0;font-family:var(--mono);font-size:13px;line-height:20px;color:var(--ink);list-style:none;cursor:pointer}
 .more summary::-webkit-details-marker{display:none}
 .more summary:hover{border-color:var(--ink)}
 .more[open] summary{background:var(--green-tint);border-color:var(--green)}
@@ -794,7 +794,7 @@ html:not(.js) .lrow.on:hover td{background:var(--green-tint)}
   .ltab,.ltab tbody,.ltab tr,.ltab td{display:block;width:auto}
   .ltab{min-width:0}
   .ltab thead{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-  .ltab tr.lrow{display:grid;grid-template-columns:56px auto minmax(0,1fr);grid-template-areas:"t e k" "t w w" "t d d";column-gap:12px;row-gap:2px;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+  .ltab tr.lrow{display:grid;grid-template-columns:minmax(max(56px, calc(8ch + 12px)), max-content) auto minmax(0,1fr);grid-template-areas:"t e k" "t w w" "t d d";column-gap:12px;row-gap:2px;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
   .ltab tr.lrow:last-child{border-bottom:0}
   .ltab td,.ltab td:first-child,.ltab td:last-child{height:auto;padding:0;border-bottom:0;white-space:normal;overflow:visible;overflow-wrap:anywhere;background:none !important}
   .ltab td:nth-child(1){grid-area:t;display:flex}
@@ -802,7 +802,9 @@ html:not(.js) .lrow.on:hover td{background:var(--green-tint)}
   .ltab td:nth-child(3){grid-area:e}
   .ltab td:nth-child(4){grid-area:k}
   .ltab td:nth-child(5){grid-area:d}
-  .page button.lbtn{align-items:flex-start;min-height:44px;height:100%;padding:0 0 0 12px}
+  /* the time stays on one line beside the tap target: the column holds the clock's longest usual form, +9:59:59,
+     and grows for a longer one rather than run into the event */
+  .page button.lbtn{align-items:flex-start;min-height:44px;height:100%;padding:0 0 0 12px;white-space:nowrap}
   .lrow:hover{background:var(--surface)}
   .lrow.on,.lrow.on:hover{background:var(--green-tint)}
   html:not(.js) .lrow:hover{background:none}
@@ -839,12 +841,12 @@ details.q>summary:focus-visible,details.acc>summary:focus-visible{outline:2px so
 @media (min-width:800px){.acc-t thead th:nth-child(4){width:20%}}
 @media (min-width:1100px){.acc-t thead th:nth-child(4){width:25%}}
 @media (max-width:799px){.acc-t td:empty{display:none}}
-@media (max-width:999px){details.q>p{padding-top:8px}}
+@media (max-width:999px){details.q>p,.q>p{padding-top:8px}}
 /* from 601 px: the explanation sits beside its question from 1000 px, as before. Where the disclosures cannot be
    shown open (a browser without ::details-content, scripts off), each summary keeps a + or a minus so it reads as
    the control it is; where they are shown open, the summary is a plain line that takes no pointer */
 @media (min-width:1000px){
-  .a-risk>details.q{grid-column:2 / 4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}
+  .a-risk>details.q,.a-risk>.q{grid-column:2 / 4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}
 }
 @media (min-width:601px){
   details.q>summary::after,details.acc>summary::after{content:" +" / "";font-family:var(--mono);color:var(--ink)}
@@ -862,7 +864,7 @@ details.q>summary:focus-visible,details.acc>summary:focus-visible{outline:2px so
   /* the link to #access shows the table even where a browser does not open the disclosure for a fragment */
   details.acc:has(#access:target)::details-content{content-visibility:visible;display:block}
 }
-@media (min-width:601px){.acc{gap:0}.acc>summary{margin-bottom:12px}}
+@media (min-width:601px){.acc{gap:0}.acc>summary,.acc>.sum{margin-bottom:12px}}
 @media (max-width:600px){
   /* the problem: the question is the control; its explanation opens under it */
   details.q>summary{display:grid;grid-template-columns:minmax(0,1fr) 20px;column-gap:16px;align-items:start;min-height:44px;cursor:pointer}

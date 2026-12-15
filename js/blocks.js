@@ -25,10 +25,13 @@
     try { history.replaceState(history.state, '', location.pathname + location.search + '#record-' + k); } catch (e) {}
   }
   var startReader = hashReader();
-  /* where the chosen question and the first line of its answer sit, in page coordinates */
+  /* where the specimen notice, the chosen question and the first line of its answer sit, in page coordinates */
   function answerSpot() {
     var rec = document.getElementById('record'), q = rec && rec.querySelector('.rec-ans .h2'), a = rec && rec.querySelector('.rec-ans .body');
     if (!q || !a || !q.getClientRects().length) return null;
+    /* the specimen notice travels with the answer: the group starts at the notice, so a forwarded answer lands with it */
+    var n = rec.querySelector('.rec-ans .rec-note');
+    if (n && n.getClientRects().length) q = n;
     var r = document.createRange(); r.selectNodeContents(a);
     var line = r.getClientRects()[0] || a.getBoundingClientRect();
     return { rec: rec, top: q.getBoundingClientRect().top + window.scrollY, bottom: line.bottom + window.scrollY };
@@ -214,6 +217,8 @@ class Component extends Base {
         const h = over.size > 0 || inside || touched;
         if (h === this.held) return;
         this.held = h;
+        /* a hold begins: a row still moving into place goes to its place at once, so nothing moves under a hand */
+        if (h) Array.prototype.forEach.call(lw.querySelectorAll('tr'), (tr) => { if (tr.getAnimations) tr.getAnimations().forEach((a) => a.finish()); });
         if (!h && this.late) this.bump();
       };
       /* focus holds when it is the keyboard's: a tap or a click leaves a focused row behind, and that is no hand */
@@ -404,7 +409,7 @@ class Component extends Base {
     /* six stages: the four phases of the job, then the pull request's review and merge */
     const ACTS = [
       ['intake', 'intake · 13:20 UTC', 'A ticket arrives.', O + ' delegates ' + T + ' to ' + M + '. The manager reads the ticket, the spec and the code, and asks ' + O + ' one question, with options. ' + O + ' picks one in the tracker session.'],
-      ['agent', 'prepare · agent · 13:27 UTC', 'An agent writes the change.', D + ' clones with a token for this one repository, then writes the change in a container that holds no repository token. ' + SP.commits + ', head ' + SP.head + '.'],
+      ['agent', 'prepare · agent · 13:27 UTC', 'An agent writes the change.', SP.stageAgent],
       ['scan', 'scan · 13:41 UTC', 'The scan runs outside the agent.', 'With no network, it looks in the diff for any value given to the agent phase. It finds none.'],
       ['finish', 'finish · 13:43 UTC', 'The push check, then the push.', 'Build and tests run again. The push check finds no protected path and nothing outside the lane. The branch is pushed with a fresh token, and draft pull request ' + SP.pr + ' opens.'],
       ['review', 'review · 13:50 to 13:58 UTC', 'The manager reviews.', Q + ' runs a verification pass the manager asked for. ' + M + ' reviews with the files around the diff open and approves as one of two. The author never approves.'],
@@ -443,10 +448,10 @@ class Component extends Base {
     Object.keys(NODE).forEach((k) => {
       const no = !!blk && blk.node === k;
       dg[k] = {
-        cls: 'dcard' + (no ? ' no' : s.tok && k === 'finish' ? ' tok' : s.node === k ? ' on' : ''),
-        on: s.node === k,
+        cls: 'dcard' + (no ? ' no' : s.tok ? (k === 'finish' ? ' tok' : '') : s.node === k ? ' on' : ''),
+        on: !s.tok && s.node === k,
         tag: no ? 'blocked' : s.tok && TOK[k] ? TOK[k] : '',
-        pick: (e) => { clearTimeout(this.bt); this.hold(e); this.setState({ node: k, blk: null, dAt: k, say: NODE[k][0] + '. ' + NODE[k][1] }); }
+        pick: (e) => { clearTimeout(this.bt); this.hold(e); this.setState({ node: k, blk: null, tok: false, dAt: k, say: NODE[k][0] + '. ' + NODE[k][1] }); }
       };
     });
     const bd = blk ? this.rule(blk.kind) : null;
@@ -689,7 +694,7 @@ class Component extends Base {
     return at;
   }
   function arrive(was) {
-    if (still.matches) return;
+    if (still.matches || comp.held) return;
     var keys = Object.keys(was);
     if (!keys.length) return;
     Array.prototype.forEach.call(root.querySelectorAll('#controls .ltab tbody .lbtn[data-ev]'), function (b) {
@@ -743,34 +748,50 @@ class Component extends Base {
 })();
 
 /* Shorter on phones: the access table in Limits and the four explanations in Problem are native disclosures, closed
-   below 601 px and shown from 601 px up (see the stylesheet). Here: on wider screens they are open, and their summary
-   is neither a tab stop nor a toggle, so the state a screen reader hears matches what shows, and a browser without
-   ::details-content still shows them. A link to #access opens the table before the page moves to it. */
+   below 601 px (see the stylesheet). From 601 px up they are not disclosures at all: each becomes a plain block whose
+   summary is a heading, made of the same nodes (one source for the text), so the accessibility tree offers no expand
+   control and Tab does not stop there. Back below 601 px they are native disclosures again, closed. Without scripts
+   they stay disclosures, shown open from 601 px where the browser has ::details-content. A link to #access opens the
+   table before the page moves to it. */
 (function () {
   'use strict';
   if (!window.matchMedia) return;
   var phone = window.matchMedia('(max-width: 600px)');
   var folds = Array.prototype.slice.call(document.querySelectorAll('details.q, details.acc'));
-  var access = document.getElementById('access');
-  var table = access && access.closest('details');
-  function wide() { return !phone.matches; }
+  function remake(el, tag, cls) {
+    var n = document.createElement(tag);
+    Array.prototype.forEach.call(el.attributes, function (a) { if (a.name !== 'open') n.setAttribute(a.name, a.value); });
+    if (cls) n.className = cls;
+    while (el.firstChild) n.appendChild(el.firstChild);
+    el.parentNode.replaceChild(n, el);
+    return n;
+  }
+  function head(f) { return f.firstElementChild; }
   function fit() {
-    folds.forEach(function (d) {
-      var s = d.querySelector('summary');
-      if (wide()) { d.open = true; s.setAttribute('tabindex', '-1'); }
-      else { s.removeAttribute('tabindex'); if (d !== table || location.hash !== '#access') d.open = false; }
+    var wide = !phone.matches;
+    folds = folds.map(function (f) {
+      var h = head(f);
+      if (wide && f.tagName === 'DETAILS') {
+        remake(h, 'h3', (h.className + ' sum').trim());
+        return remake(f, 'div');
+      }
+      if (!wide && f.tagName !== 'DETAILS') {
+        remake(h, 'summary', h.className.replace(/\s*\bsum\b/, '').trim());
+        var d = remake(f, 'details');
+        d.open = d.classList.contains('acc') && location.hash === '#access';
+        return d;
+      }
+      return f;
     });
   }
-  folds.forEach(function (d) {
-    d.querySelector('summary').addEventListener('click', function (e) { if (wide()) e.preventDefault(); });
-  });
-  function openAccess() { if (table) table.open = true; }
+  function openAccess() { folds.forEach(function (f) { if (f.tagName === 'DETAILS' && f.classList.contains('acc')) f.open = true; }); }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href="#access"]');
     if (a) openAccess();
   }, true);
   window.addEventListener('hashchange', function () { if (location.hash === '#access') openAccess(); });
   fit();
-  if (location.hash === '#access') { openAccess(); access.scrollIntoView(); }
+  var access = document.getElementById('access');
+  if (location.hash === '#access' && access) { openAccess(); access.scrollIntoView(); }
   if (phone.addEventListener) phone.addEventListener('change', fit); else if (phone.addListener) phone.addListener(fit);
 })();

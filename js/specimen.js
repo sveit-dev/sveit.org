@@ -23,6 +23,8 @@ window.SVEIT_SPECIMEN = (function () {
   /* what the short duration in the cost times: the wall clock of the agent phases whose model use makes the cost,
      not the 49 minutes from the ticket at 13:20 to the merge at 14:09 */
   S.runtimeLine = S.runtime + ' of ' + S.runtimeWhat;
+  /* the work floor's second stage: the prepare phase clones with the token; the dev identity then writes with none */
+  S.stageAgent = 'The prepare phase clones with a token for this one repository, at most an hour. Then ' + ids.dev + ' writes the change in a container that holds no repository token. ' + S.commits + ', head ' + S.head + '.';
 
   /* the timeline: time, who, ledger action (null where the step writes no event of its own), what happens */
   S.timeline = [
