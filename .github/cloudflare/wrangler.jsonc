@@ -1,0 +1,18 @@
+// sveit.org on Cloudflare Workers with static assets: no script, files only.
+// The domain is attached in Terraform, not here, so it is declared in one place.
+{
+  "name": "sveit-org",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    // Built by publish.sh: the site's own files and nothing else.
+    "directory": "../../dist",
+    // An unknown path answers 404 with the site's 404.html.
+    "not_found_handling": "404-page",
+    // The default. "none" would stop "/" from serving index.html.
+    "html_handling": "auto-trailing-slash"
+  },
+  // On until sveit.org is attached to this Worker; then false, so the
+  // workers.dev address does not compete with the domain in search.
+  "workers_dev": true,
+  "preview_urls": false
+}

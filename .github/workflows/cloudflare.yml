@@ -1,0 +1,33 @@
+name: Deploy to Cloudflare
+
+# A pull request builds the publish folder and checks it; nothing is deployed
+# from a pull request. A push to main deploys. The Pages workflow stays until
+# the domain has been on Cloudflare for 24 clean hours.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the publish folder and check its references
+        run: bash .github/cloudflare/publish.sh
+      - name: Deploy
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.176.0"
+          command: deploy --config .github/cloudflare/wrangler.jsonc
