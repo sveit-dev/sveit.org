@@ -1,4 +1,6 @@
-# no-transform keeps Cloudflare from rewriting the page: no injected script,
-# no email obfuscation. The rest is the default for Workers static assets.
+# Cloudflare compresses text responses only when Cache-Control carries no
+# no-transform (developers.cloudflare.com/speed/optimization/content/compression).
+# The zone settings that rewrite a page (email obfuscation, Rocket Loader,
+# HTTPS rewrites, server-side excludes) are switched off in the zone itself.
 /*
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
+  Cache-Control: public, max-age=0, must-revalidate
