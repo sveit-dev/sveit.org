@@ -11,8 +11,9 @@
     // The default. "none" would stop "/" from serving index.html.
     "html_handling": "auto-trailing-slash"
   },
-  // On until sveit.org is attached to this Worker; then false, so the
-  // workers.dev address does not compete with the domain in search.
-  "workers_dev": true,
+  // No workers.dev address: the account has none registered, and a second
+  // public address would compete with the domain in search. The Worker is
+  // reachable only through the domain Terraform attaches to it.
+  "workers_dev": false,
   "preview_urls": false
 }
