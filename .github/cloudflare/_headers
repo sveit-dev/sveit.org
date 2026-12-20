@@ -1,6 +1,7 @@
 # Cloudflare compresses text responses only when Cache-Control carries no
 # no-transform (developers.cloudflare.com/speed/optimization/content/compression).
 # The zone settings that rewrite a page (email obfuscation, Rocket Loader,
-# HTTPS rewrites, server-side excludes) are switched off in the zone itself.
+# HTTPS rewrites, insecure script replacement, server-side excludes) are
+# switched off in the zone itself.
 /*
   Cache-Control: public, max-age=0, must-revalidate
