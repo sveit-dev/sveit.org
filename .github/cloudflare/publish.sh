@@ -12,7 +12,7 @@ out="${1:-$root/dist}"
 # not_published below, or the run fails: nothing is left out by accident.
 files=(index.html 404.html favicon.svg og-record.png robots.txt sitemap.xml)
 dirs=(css js fonts)
-not_published=(README.md .nojekyll .github .gitignore dist)
+not_published=(README.md .github .gitignore dist)
 
 known=" ${files[*]} ${dirs[*]} ${not_published[*]} "
 unknown=0

@@ -1,6 +1,6 @@
 # sveit.org
 
-The Sveit site. Static HTML, CSS and JavaScript, no build step, served by GitHub Pages from the `main` branch through the workflow in `.github/workflows/pages.yml`.
+The Sveit site. Static HTML, CSS and JavaScript, no build step. A push to `main` deploys it to Cloudflare as a Worker with static assets, through the workflow in `.github/workflows/cloudflare.yml`.
 
 - `index.html`: the page.
 - `css/site.css`: tokens, type and layout from the Sveit design system v0.1.
@@ -11,11 +11,11 @@ The Sveit site. Static HTML, CSS and JavaScript, no build step, served by GitHub
 - `fonts/`: Fragment Mono and Familjen Grotesk, Latin subsets, under the SIL Open Font License 1.1 (`OFL-FragmentMono.txt`, `OFL-FamiljenGrotesk.txt`).
 - `favicon.svg`: the Sowilō rune on bottle green.
 - `og-record.png`: the link preview, 1200 by 630, the specimen record in the page's type and colours, marked illustrative.
-- `404.html`: the page GitHub Pages serves for a missing path. Its links start at the root, since it is served at any path.
+- `404.html`: the page served for a missing path. Its links start at the root, since it is served at any path.
 - `robots.txt` and `sitemap.xml`: the one page, at `https://sveit.org/`.
 
 The stylesheet and the four scripts are linked with a `?v=` tag in `index.html`, and the stylesheet in `404.html`. Change the tag whenever one of them changes, so no browser keeps an old copy beside a new page.
 
 Local preview: open `index.html` in a browser, or run any static file server in this directory.
 
-Custom domain: add a `CNAME` file holding `sveit.org` and point the domain's DNS at GitHub Pages.
+Publishing: `.github/cloudflare/publish.sh` copies the site's own files into `dist/` and fails on any top-level entry it does not know, so nothing else in the repository is served. `_headers` in the same folder sets the response headers and is never served as a file. The domain, its DNS records and the redirect from `www` are kept in the zone's own configuration, outside this repository.

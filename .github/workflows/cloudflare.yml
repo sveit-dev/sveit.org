@@ -1,8 +1,7 @@
 name: Deploy to Cloudflare
 
 # A pull request builds the publish folder and checks it; nothing is deployed
-# from a pull request. A push to main deploys. The Pages workflow stays until
-# the domain has been on Cloudflare for 24 clean hours.
+# from a pull request. A push to main deploys.
 on:
   push:
     branches: [main]
