@@ -11,7 +11,7 @@ out="${1:-$root/dist}"
 # What is published. A new top-level file or folder must be added here or to
 # not_published below, or the run fails: nothing is left out by accident.
 files=(index.html 404.html favicon.svg og-record.png robots.txt sitemap.xml)
-dirs=(css js fonts)
+dirs=(css js fonts access)
 not_published=(README.md .nojekyll .github .gitignore dist)
 
 known=" ${files[*]} ${dirs[*]} ${not_published[*]} "

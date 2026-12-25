@@ -246,9 +246,12 @@
       worldBtn.setAttribute('aria-label', 'World: ' + name + '. Switch to ' + next);
       worldBtn.title = name + ' · click for ' + next;
     }
-    try { localStorage.setItem('sveit-world', name); } catch (e) {}
   }
-  if (worldBtn) worldBtn.addEventListener('click', function () { applyWorld(W.order[(W.order.indexOf(world) + 1) % W.order.length]); });
+  /* the world is stored only when a visitor picks one */
+  if (worldBtn) worldBtn.addEventListener('click', function () {
+    applyWorld(W.order[(W.order.indexOf(world) + 1) % W.order.length]);
+    try { localStorage.setItem('sveit-world', world); } catch (e) {}
+  });
 
   /* ---------- theme ---------- */
   var themeBtn = document.getElementById('ctl-theme');
